@@ -24,7 +24,7 @@ LiftLogic asks: **given the same passenger requests and two elevators, which dis
 - **Request handling:** manual entry with validation (PR 2) and random generation with fixed seed (planned).
 - **Traffic patterns:** random, morning peak, class changeover.
 - **Dispatch strategies:** Round-robin, Distance-only, LiftLogic heuristic.
-- **Metrics:** average wait, longest wait, total floors travelled, passengers served.
+- **Metrics:** average wait, longest wait, total floors travelled, passengers served (compute/formatting helpers implemented in PR 3; simulation wiring planned).
 - **Fair comparison:** same request set across all strategies.
 - **What-if mode:** compare 1, 2, and 3 elevators.
 - **Reports:** save/load simulation reports using file handling.
@@ -56,13 +56,17 @@ LiftLogic/
 │   ├── Constants.h
 │   ├── Elevator.h
 │   ├── FloorUtils.h
+│   ├── Metrics.h
 │   ├── PassengerRequest.h
 │   ├── RequestInput.h
 │   └── SimulationResult.h
-└── src/
-    ├── FloorUtils.cpp
-    ├── RequestInput.cpp
-    └── main.cpp
+├── src/
+│   ├── FloorUtils.cpp
+│   ├── Metrics.cpp
+│   ├── RequestInput.cpp
+│   └── main.cpp
+└── tests/
+    └── MetricsTest.cpp
 ```
 
 ## Build and Run
@@ -86,18 +90,35 @@ g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp -o liftlogic
 .\liftlogic.exe  # Windows
 ```
 
-## Current Status (PR 1 + PR 2)
+### Test the PR 3 metrics helpers
 
-The project foundation and request input are in place:
+The smoke test has its own `main`, so compile it separately from `src/*.cpp`:
+
+```bash
+g++ -std=c++17 -Wall -Wextra -Iinclude src/Metrics.cpp tests/MetricsTest.cpp -o metrics_test
+./metrics_test   # Linux/macOS
+.\metrics_test.exe  # Windows
+```
+
+Expected: waits `2, 4, 6` produce `Avg Wait = 4.00`, `Max Wait = 6`,
+`Served = 3`, followed by a comparison table and a `PASS` line.
+
+## Current Status (PR 1 + PR 2 + PR 3)
+
+The project foundation, request input, and result reporting helpers are in place:
 
 - Repository/project scaffold.
 - Core domain structures: `Elevator`, `PassengerRequest`, `SimulationResult`.
 - Floor constants and helpers (`floorToIndex`, `floorLabel`, `isValidFloor`, `floorsDistance`).
-- Console menu skeleton; option 2 now enters and stores manual passenger requests (PR 2).
+- Console menu skeleton; option 2 enters and stores manual passenger requests (PR 2).
 - Request parsing with floor, arrival-time, and duplicate-floor validation (PR 2).
+- Metrics helpers (PR 3): `computeResult`, `printResult`, and `printComparisonTable`.
+  Served passengers are counted from `waitingTime >= 0`; the zero-served case is guarded.
+- Manual metrics smoke test with waits `2, 4, 6` under `tests/MetricsTest.cpp` (PR 3).
 - README, ABOUT, and 9-PR delivery plan.
 
-Simulation logic, dispatch strategies, random generation, reporting, and file handling remain planned in later PRs.
+Simulation logic, dispatch strategies, random generation, full comparison wiring,
+and file handling remain planned in later PRs.
 
 ## 9-PR Plan (3 PRs per Member)
 
@@ -121,7 +142,7 @@ Each planned PR has a matching GitHub issue with full requirements and steps:
 |---:|---|---|
 | 1 | [#10](https://github.com/zanni098/LiftLogic/issues/10) | Done / closed |
 | 2 | [#2](https://github.com/zanni098/LiftLogic/issues/2) | Done / closed by PR [#1](https://github.com/zanni098/LiftLogic/pull/1) |
-| 3 | [#3](https://github.com/zanni098/LiftLogic/issues/3) | Open — Abdullah |
+| 3 | [#3](https://github.com/zanni098/LiftLogic/issues/3) | Implemented on `abdullah/pr3-results-formatting` — awaiting review |
 | 4 | [#4](https://github.com/zanni098/LiftLogic/issues/4) | Open — Asad |
 | 5 | [#5](https://github.com/zanni098/LiftLogic/issues/5) | Open — Jamaima |
 | 6 | [#6](https://github.com/zanni098/LiftLogic/issues/6) | Open — Abdullah |
