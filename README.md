@@ -23,7 +23,7 @@ LiftLogic asks: **given the same passenger requests and two elevators, which dis
 - **Building model:** 7 levels (`B=-1, G=0, 1..5`) and 2 elevators by default.
 - **Request handling:** manual entry with validation (PR 2) and random generation with fixed seed (planned).
 - **Traffic patterns:** random, morning peak, class changeover.
-- **Dispatch strategies:** Round-robin, Distance-only, LiftLogic heuristic.
+- **Dispatch strategies:** Round-robin, Distance-only, LiftLogic heuristic (helpers implemented in PR 4; menu wiring planned).
 - **Metrics:** average wait, longest wait, total floors travelled, passengers served (compute/formatting helpers implemented in PR 3; simulation wiring planned).
 - **Fair comparison:** same request set across all strategies.
 - **What-if mode:** compare 1, 2, and 3 elevators.
@@ -36,7 +36,7 @@ LiftLogic asks: **given the same passenger requests and two elevators, which dis
 |---|---|
 | Structures | `Elevator`, `PassengerRequest`, `SimulationResult` model simulation entities and metrics. |
 | Arrays | Store elevators, requests, queues, and per-strategy results. |
-| Pointers | Pass/traverse elevators and requests; select best elevator during dispatch. |
+| Pointers | Pass/traverse elevators and requests; pointer-based best-elevator selection implemented in PR 4. |
 | Functions | Validation, floor helpers, dispatch strategies, simulation, metrics, file I/O. |
 | Loops | Menu loop, request processing, elevator evaluation, simulation/report iteration. |
 | Conditionals | Input validation, strategy decisions, tie handling, direction/status checks. |
@@ -54,6 +54,7 @@ LiftLogic/
 │   └── CP-Project-14112026-064751pm.docx
 ├── include/
 │   ├── Constants.h
+│   ├── Dispatch.h
 │   ├── Elevator.h
 │   ├── FloorUtils.h
 │   ├── Metrics.h
@@ -61,11 +62,13 @@ LiftLogic/
 │   ├── RequestInput.h
 │   └── SimulationResult.h
 ├── src/
+│   ├── Dispatch.cpp
 │   ├── FloorUtils.cpp
 │   ├── Metrics.cpp
 │   ├── RequestInput.cpp
 │   └── main.cpp
 └── tests/
+    ├── DispatchTest.cpp
     └── MetricsTest.cpp
 ```
 
@@ -103,9 +106,23 @@ g++ -std=c++17 -Wall -Wextra -Iinclude src/Metrics.cpp tests/MetricsTest.cpp -o 
 Expected: waits `2, 4, 6` produce `Avg Wait = 4.00`, `Max Wait = 6`,
 `Served = 3`, followed by a comparison table and a `PASS` line.
 
-## Current Status (PR 1 + PR 2 + PR 3)
+### Test the PR 4 dispatch helpers
 
-The project foundation, request input, and result reporting helpers are in place:
+The dispatch smoke test also has its own `main` and must be compiled separately:
+
+```bash
+g++ -std=c++17 -Wall -Wextra -Iinclude src/Dispatch.cpp src/FloorUtils.cpp tests/DispatchTest.cpp -o dispatch_test
+./dispatch_test   # Linux/macOS
+.\dispatch_test.exe  # Windows
+```
+
+Expected: estimates `3` and `4`, LiftLogic/Distance-only choose Elevator 1,
+round-robin gives `E1, E2, E1, E2`, ties choose the lower id, and invalid
+requests are skipped, followed by a `PASS` line.
+
+## Current Status (PR 1 + PR 2 + PR 3 + PR 4)
+
+The project foundation, request input, result reporting helpers, and dispatch logic are in place:
 
 - Repository/project scaffold.
 - Core domain structures: `Elevator`, `PassengerRequest`, `SimulationResult`.
@@ -115,10 +132,15 @@ The project foundation, request input, and result reporting helpers are in place
 - Metrics helpers (PR 3): `computeResult`, `printResult`, and `printComparisonTable`.
   Served passengers are counted from `waitingTime >= 0`; the zero-served case is guarded.
 - Manual metrics smoke test with waits `2, 4, 6` under `tests/MetricsTest.cpp` (PR 3).
+- Dispatch helpers (PR 4): `estimatePickupTime`, `assignRoundRobin`, `assignDistanceOnly`,
+  `assignLiftLogic`, and `assignRequests`, using pointer-based elevator traversal.
+- Dispatch updates `assignedElevatorId`, queues, `freeAtTime`, and `lastPlannedFloor`;
+  movement and served counters are left to the simulation PR 5 to avoid double counting.
+- Manual dispatch smoke test under `tests/DispatchTest.cpp` (PR 4).
 - README, ABOUT, and 9-PR delivery plan.
 
-Simulation logic, dispatch strategies, random generation, full comparison wiring,
-and file handling remain planned in later PRs.
+Simulation logic, random generation, full comparison/UI wiring, and file handling
+remain planned in later PRs.
 
 ## 9-PR Plan (3 PRs per Member)
 
@@ -143,7 +165,7 @@ Each planned PR has a matching GitHub issue with full requirements and steps:
 | 1 | [#10](https://github.com/zanni098/LiftLogic/issues/10) | Done / closed |
 | 2 | [#2](https://github.com/zanni098/LiftLogic/issues/2) | Done / closed by PR [#1](https://github.com/zanni098/LiftLogic/pull/1) |
 | 3 | [#3](https://github.com/zanni098/LiftLogic/issues/3) | Done / closed by PR [#11](https://github.com/zanni098/LiftLogic/pull/11) |
-| 4 | [#4](https://github.com/zanni098/LiftLogic/issues/4) | Open — Asad |
+| 4 | [#4](https://github.com/zanni098/LiftLogic/issues/4) | Implemented on `asad/pr4-dispatch-strategies` — awaiting review |
 | 5 | [#5](https://github.com/zanni098/LiftLogic/issues/5) | Open — Jamaima |
 | 6 | [#6](https://github.com/zanni098/LiftLogic/issues/6) | Open — Abdullah |
 | 7 | [#7](https://github.com/zanni098/LiftLogic/issues/7) | Open — Asad |
