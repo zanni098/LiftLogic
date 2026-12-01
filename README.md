@@ -167,13 +167,13 @@ The numbers are heuristic results for the test data, not a proof of optimality.
 
 ### Try the full menu path
 
-Build the main program, choose `2` to enter requests, then choose `5` to run a
-round-robin simulation. The program prints elevator status and shaft snapshots
-at `t=0` and at the final simulation clock. Option `6` is wired in PR 7.
+Build the main program, choose `2` to enter requests, choose `4` to select a
+strategy, choose `5` to run a simulation, and choose `6` to compare all three
+strategies on the same request set. Use `1` to reset a session and `0` to exit.
 
-## Current Status (PR 1 + PR 2 + PR 3 + PR 4 + PR 5 + PR 6)
+## Current Status (PR 1 + PR 2 + PR 3 + PR 4 + PR 5 + PR 6 + PR 7)
 
-The project foundation, request input, result reporting helpers, dispatch logic, and fair comparison helpers are in place:
+The project foundation, request input, result reporting helpers, dispatch logic, fair comparison helpers, and menu integration are in place:
 
 - Repository/project scaffold.
 - Core domain structures: `Elevator`, `PassengerRequest`, `SimulationResult`.
@@ -193,9 +193,8 @@ The project foundation, request input, result reporting helpers, dispatch logic,
   `printShaftSnapshot`.
 - Simulation runs on a copy of the stored requests; the original manual input
   is never destroyed.
-- Menu option 5 runs a round-robin simulation and prints status plus 7-floor
-  shaft snapshots at `t=0` and at the final clock (strategy selection is
-  refined in PR 7).
+- Menu option 5 runs the selected strategy on working copies and prints status
+  plus 7-floor shaft snapshots at `t=0` and at the final clock (PR 7).
 - Manual simulation smoke test under `tests/SimulationTest.cpp` (PR 5).
 - Comparison helpers (PR 6): `runStrategy` and `runAllStrategies` run all three
   strategies in a fixed order; `printComparisonTable` is reused from PR 3.
@@ -203,10 +202,13 @@ The project foundation, request input, result reporting helpers, dispatch logic,
   elevators, so the stored input is unchanged and no state leaks between runs.
 - Manual comparison smoke test under `tests/ComparisonTest.cpp` (PR 6): five
   requests are served by all three strategies and the table has three rows.
+- Menu integration (PR 7): dynamic request array (`new[]`/`delete[]`), session
+  reset, strategy selection, selected-strategy run, comparison wiring, safe
+  invalid/EOF input handling, and clean exit.
 - README, ABOUT, and 9-PR delivery plan.
 
-Random generation, comparison menu wiring, what-if mode, and file handling
-remain planned in later PRs.
+Random generation (option 3), what-if mode (option 7), and file handling
+(options 8-9) remain planned in PRs 8-9.
 
 ## 9-PR Plan (3 PRs per Member)
 
@@ -234,7 +236,7 @@ Each planned PR has a matching GitHub issue with full requirements and steps:
 | 4 | [#4](https://github.com/zanni098/LiftLogic/issues/4) | Done / closed by PR [#12](https://github.com/zanni098/LiftLogic/pull/12) |
 | 5 | [#5](https://github.com/zanni098/LiftLogic/issues/5) | Done / closed by PR [#13](https://github.com/zanni098/LiftLogic/pull/13) |
 | 6 | [#6](https://github.com/zanni098/LiftLogic/issues/6) | Done / closed by PR [#14](https://github.com/zanni098/LiftLogic/pull/14) |
-| 7 | [#7](https://github.com/zanni098/LiftLogic/issues/7) | Open — Asad |
+| 7 | [#7](https://github.com/zanni098/LiftLogic/issues/7) | Implemented on `asad/pr7-integration-menu-flow` — awaiting review |
 | 8 | [#8](https://github.com/zanni098/LiftLogic/issues/8) | Open — Jamaima |
 | 9 | [#9](https://github.com/zanni098/LiftLogic/issues/9) | Open — Abdullah |
 
