@@ -25,7 +25,7 @@ LiftLogic asks: **given the same passenger requests and two elevators, which dis
 - **Traffic patterns:** random, morning peak, class changeover.
 - **Dispatch strategies:** Round-robin, Distance-only, LiftLogic heuristic (helpers implemented in PR 4; menu wiring planned).
 - **Metrics:** average wait, longest wait, total floors travelled, passengers served (compute/formatting helpers implemented in PR 3; simulation wiring planned).
-- **Fair comparison:** same request set across all strategies.
+- **Fair comparison:** same request set across all strategies (helpers implemented in PR 6; menu wiring planned).
 - **What-if mode:** compare 1, 2, and 3 elevators.
 - **Reports:** save/load simulation reports using file handling.
 - **Console visualization:** simple shaft/status snapshot view (PR 5; wired into menu option 5).
@@ -53,6 +53,7 @@ LiftLogic/
 │   ├── PR_PLAN.md
 │   └── CP-Project-14112026-064751pm.docx
 ├── include/
+│   ├── Comparison.h
 │   ├── Constants.h
 │   ├── Dispatch.h
 │   ├── Elevator.h
@@ -63,6 +64,7 @@ LiftLogic/
 │   ├── Simulation.h
 │   └── SimulationResult.h
 ├── src/
+│   ├── Comparison.cpp
 │   ├── Dispatch.cpp
 │   ├── FloorUtils.cpp
 │   ├── Metrics.cpp
@@ -70,6 +72,7 @@ LiftLogic/
 │   ├── Simulation.cpp
 │   └── main.cpp
 └── tests/
+    ├── ComparisonTest.cpp
     ├── DispatchTest.cpp
     ├── MetricsTest.cpp
     └── SimulationTest.cpp
@@ -138,15 +141,39 @@ produce waits `0, 2, 6`, movement `13` (E1) and `5` (E2), and served counts `2`
 and `1`; stored requests remain unchanged; zero requests reset state safely;
 the shaft view prints all 7 floors, followed by `ALL SIMULATION TESTS PASSED`.
 
+### Test the PR 6 comparison helpers
+
+This smoke test also has its own `main`, so compile it separately from `src/*.cpp`:
+
+```bash
+g++ -std=c++17 -Wall -Wextra -Iinclude src/Comparison.cpp src/Dispatch.cpp src/FloorUtils.cpp src/Metrics.cpp src/Simulation.cpp tests/ComparisonTest.cpp -o comparison_test
+./comparison_test   # Linux/macOS
+.\comparison_test.exe  # Windows
+```
+
+Expected: five fixed requests produce three rows in the fixed order below, all
+strategies serve `5` passengers, the original requests remain unchanged, and the
+test ends with `PASS: comparison helpers produced a fair three-row table.`
+
+```text
+Strategy             | Avg Wait | Max Wait | Movement | Served
+---------------------+----------+----------+----------+-------
+Round-robin          |     5.80 |       12 |       35 |      5
+Distance-only        |    13.00 |       24 |       33 |      5
+LiftLogic heuristic  |     2.60 |        6 |       25 |      5
+```
+
+The numbers are heuristic results for the test data, not a proof of optimality.
+
 ### Try the full menu path
 
 Build the main program, choose `2` to enter requests, then choose `5` to run a
 round-robin simulation. The program prints elevator status and shaft snapshots
-at `t=0` and at the final simulation clock.
+at `t=0` and at the final simulation clock. Option `6` is wired in PR 7.
 
-## Current Status (PR 1 + PR 2 + PR 3 + PR 4 + PR 5)
+## Current Status (PR 1 + PR 2 + PR 3 + PR 4 + PR 5 + PR 6)
 
-The project foundation, request input, result reporting helpers, and dispatch logic are in place:
+The project foundation, request input, result reporting helpers, dispatch logic, and fair comparison helpers are in place:
 
 - Repository/project scaffold.
 - Core domain structures: `Elevator`, `PassengerRequest`, `SimulationResult`.
@@ -170,10 +197,16 @@ The project foundation, request input, result reporting helpers, and dispatch lo
   shaft snapshots at `t=0` and at the final clock (strategy selection is
   refined in PR 7).
 - Manual simulation smoke test under `tests/SimulationTest.cpp` (PR 5).
+- Comparison helpers (PR 6): `runStrategy` and `runAllStrategies` run all three
+  strategies in a fixed order; `printComparisonTable` is reused from PR 3.
+- Each strategy gets a fresh working copy of the requests and freshly reset
+  elevators, so the stored input is unchanged and no state leaks between runs.
+- Manual comparison smoke test under `tests/ComparisonTest.cpp` (PR 6): five
+  requests are served by all three strategies and the table has three rows.
 - README, ABOUT, and 9-PR delivery plan.
 
-Random generation, strategy comparison/UI wiring, what-if mode, and file
-handling remain planned in later PRs.
+Random generation, comparison menu wiring, what-if mode, and file handling
+remain planned in later PRs.
 
 ## 9-PR Plan (3 PRs per Member)
 
@@ -200,7 +233,7 @@ Each planned PR has a matching GitHub issue with full requirements and steps:
 | 3 | [#3](https://github.com/zanni098/LiftLogic/issues/3) | Done / closed by PR [#11](https://github.com/zanni098/LiftLogic/pull/11) |
 | 4 | [#4](https://github.com/zanni098/LiftLogic/issues/4) | Done / closed by PR [#12](https://github.com/zanni098/LiftLogic/pull/12) |
 | 5 | [#5](https://github.com/zanni098/LiftLogic/issues/5) | Done / closed by PR [#13](https://github.com/zanni098/LiftLogic/pull/13) |
-| 6 | [#6](https://github.com/zanni098/LiftLogic/issues/6) | Open — Abdullah |
+| 6 | [#6](https://github.com/zanni098/LiftLogic/issues/6) | Implemented on `abdullah/pr6-comparison-reporting` — awaiting review |
 | 7 | [#7](https://github.com/zanni098/LiftLogic/issues/7) | Open — Asad |
 | 8 | [#8](https://github.com/zanni098/LiftLogic/issues/8) | Open — Jamaima |
 | 9 | [#9](https://github.com/zanni098/LiftLogic/issues/9) | Open — Abdullah |
