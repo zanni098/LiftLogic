@@ -62,7 +62,23 @@ All strategies are evaluated on the same request set for fairness. The program r
 - **Total floors travelled** — movement/load per elevator and overall.
 - **Passengers served** — count of completed requests.
 
-Random scenarios use a fixed seed so runs are reproducible during testing and demos.
+Random scenarios use a fixed seed so runs are reproducible during testing and demos. The report records whether the request set was entered manually or generated, including the seed, traffic pattern, and generated count.
+
+## Reports and Files
+
+- Menu option `8` saves a readable text report to `reports/liftlogic_report.txt` by default.
+- The report includes elevator count, request count, seed/session information, the three-strategy comparison table, and one row per request with pickup, destination, arrival, assigned elevator, and wait.
+- The request rows use the strategy currently selected in menu option `4`; the comparison table still shows all three strategies on the same request set.
+- Menu option `9` loads a saved report and prints it line by line.
+- Missing or unreadable files return an error instead of crashing; empty files print a clear notice.
+- `reports/.gitkeep` keeps the folder in the repository, while generated report files remain untracked.
+
+## Testing and Documentation
+
+- Manual smoke tests cover metrics, dispatch, simulation, comparison, seeded generation, what-if, and report save/load.
+- `docs/TEST_CHECKLIST.md` records invalid-input, empty-input, maximum-traffic, reproducibility, what-if, and round-trip checks.
+- `docs/MOCKUPS.md` contains real captured output from the built program, including the saved report format.
+- README build/run instructions and sample output match the final implementation.
 
 ## Real-World Relevance
 

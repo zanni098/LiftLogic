@@ -9,6 +9,7 @@
 #include "FloorUtils.h"
 #include "Metrics.h"
 #include "PassengerRequest.h"
+#include "Report.h"
 #include "RequestGenerator.h"
 #include "RequestInput.h"
 #include "Simulation.h"
@@ -28,6 +29,42 @@ const char* strategyLabel(LiftLogic::DispatchStrategy strategy) {
         default:
             return "Unknown strategy";
     }
+}
+
+const char* patternLabel(LiftLogic::TrafficPattern pattern) {
+    switch (pattern) {
+        case LiftLogic::TrafficPattern::Random:
+            return "Random";
+        case LiftLogic::TrafficPattern::MorningPeak:
+            return "Morning peak";
+        case LiftLogic::TrafficPattern::ClassChangeover:
+            return "Class changeover";
+        default:
+            return "Unknown pattern";
+    }
+}
+
+std::string trim(const std::string& text) {
+    const std::string whitespace = " \t\r\n";
+    const std::string::size_type first = text.find_first_not_of(whitespace);
+    if (first == std::string::npos) {
+        return "";
+    }
+    const std::string::size_type last = text.find_last_not_of(whitespace);
+    return text.substr(first, last - first + 1);
+}
+
+std::string promptForFilename(const std::string& prompt,
+                              const std::string& fallback) {
+    std::cout << prompt;
+    std::string filename;
+    if (!std::getline(std::cin, filename)) {
+        std::cin.clear();
+        return fallback;
+    }
+
+    filename = trim(filename);
+    return filename.empty() ? fallback : filename;
 }
 
 bool readIntInRange(const std::string& prompt, int minValue, int maxValue,
@@ -73,11 +110,6 @@ void printMenu() {
     std::cout << "9. Load previous report\n";
     std::cout << "0. Exit\n";
     std::cout << "Choice: ";
-}
-
-void printNotImplemented(const std::string& feature) {
-    std::cout << "\n[Not implemented yet] " << feature
-              << " is planned in upcoming PRs.\n\n";
 }
 
 void resetElevators(LiftLogic::Elevator elevators[], int elevatorCount) {
@@ -204,7 +236,8 @@ void runComparison(const LiftLogic::PassengerRequest requests[], int requestCoun
     std::cout << "\nLiftLogic is a heuristic, not a guaranteed optimal strategy.\n\n";
 }
 
-void generateRequestsMenu(LiftLogic::PassengerRequest requests[], int& requestCount) {
+void generateRequestsMenu(LiftLogic::PassengerRequest requests[], int& requestCount,
+                          std::string& seedInfo) {
     const int remaining = LiftLogic::MAX_REQUESTS - requestCount;
     if (remaining <= 0) {
         std::cout << "\nRequest limit reached (" << LiftLogic::MAX_REQUESTS
@@ -242,10 +275,76 @@ void generateRequestsMenu(LiftLogic::PassengerRequest requests[], int& requestCo
             break;
     }
 
+    const int countBefore = requestCount;
     LiftLogic::generateRequests(requests, requestCount, count, seed, pattern);
-    std::cout << "\nGenerated " << count << " seeded request(s). Same pattern, "
+    const int generated = requestCount - countBefore;
+
+    seedInfo = "seed=" + std::to_string(seed) + ", " + patternLabel(pattern)
+             + ", " + std::to_string(generated) + " request(s)";
+
+    std::cout << "\nGenerated " << generated << " seeded request(s). Same pattern, "
               << "count, and seed always replay this table.\n";
     LiftLogic::printRequests(requests, requestCount);
+}
+
+void saveReportMenu(const LiftLogic::PassengerRequest requests[], int requestCount,
+                    int elevatorCount, LiftLogic::SimulationResult results[3],
+                    LiftLogic::DispatchStrategy selectedStrategy,
+                    const std::string& seedInfo) {
+    if (requestCount <= 0) {
+        std::cout << "\nNo requests stored. Use option 2 or 3 first.\n\n";
+        return;
+    }
+
+    // Recompute on save so the report always matches the current request set,
+    // elevator count, and selected session data.
+    LiftLogic::runAllStrategies(requests, requestCount, elevatorCount, results);
+
+    // The stored requests keep their unassigned state for fairness. Build a
+    // private working copy for the request table so it shows the assignment and
+    // wait for the currently selected strategy.
+    LiftLogic::PassengerRequest reportRequests[LiftLogic::MAX_REQUESTS];
+    for (int i = 0; i < requestCount; ++i) {
+        reportRequests[i] = requests[i];
+        reportRequests[i].assignedElevatorId = -1;
+        reportRequests[i].pickupTime = -1;
+        reportRequests[i].waitingTime = -1;
+    }
+
+    LiftLogic::Elevator reportElevators[LiftLogic::MAX_ELEVATOR_COUNT];
+    resetElevators(reportElevators, elevatorCount);
+    LiftLogic::assignRequests(reportRequests, requestCount, reportElevators,
+                              elevatorCount, selectedStrategy);
+    LiftLogic::runSimulation(reportRequests, requestCount, reportElevators,
+                             elevatorCount);
+
+    const std::string filename = promptForFilename(
+        "\nReport filename [reports/liftlogic_report.txt]: ",
+        "reports/liftlogic_report.txt");
+
+    if (LiftLogic::saveReport(filename, results, 3, reportRequests, requestCount,
+                              elevatorCount, seedInfo)) {
+        std::cout << "\nReport saved to " << filename << ".\n";
+        std::cout << "It includes the comparison table and all " << requestCount
+                  << " request row(s) for the selected strategy ("
+                  << strategyLabel(selectedStrategy) << ").\n\n";
+    } else {
+        std::cout << "\nCould not save the report to " << filename << ".\n";
+        std::cout << "Check that the folder exists and the path is writable.\n\n";
+    }
+}
+
+void loadReportMenu() {
+    const std::string filename = promptForFilename(
+        "\nReport filename [reports/liftlogic_report.txt]: ",
+        "reports/liftlogic_report.txt");
+
+    std::cout << "\n";
+    if (LiftLogic::loadReport(filename)) {
+        std::cout << "\nReport loaded from " << filename << ".\n\n";
+    } else {
+        std::cout << "\nReport not loaded. Check the filename and try again.\n\n";
+    }
 }
 
 void runWhatIfMenu(const LiftLogic::PassengerRequest requests[], int requestCount,
@@ -280,6 +379,7 @@ int main() {
     int requestCount = 0;
     int elevatorCount = LiftLogic::DEFAULT_ELEVATOR_COUNT;
     LiftLogic::DispatchStrategy selectedStrategy = LiftLogic::DispatchStrategy::LiftLogicHeuristic;
+    std::string seedInfo = "manual";
 
     resetSession(requests, requestCount, elevators, elevatorCount, results);
 
@@ -305,12 +405,13 @@ int main() {
         switch (choice) {
             case 1:
                 resetSession(requests, requestCount, elevators, elevatorCount, results);
+                seedInfo = "manual";
                 break;
             case 2:
                 LiftLogic::enterRequests(requests, requestCount);
                 break;
             case 3:
-                generateRequestsMenu(requests, requestCount);
+                generateRequestsMenu(requests, requestCount, seedInfo);
                 break;
             case 4:
                 selectStrategy(selectedStrategy);
@@ -325,10 +426,11 @@ int main() {
                 runWhatIfMenu(requests, requestCount, elevatorCount, selectedStrategy);
                 break;
             case 8:
-                printNotImplemented("Save report");
+                saveReportMenu(requests, requestCount, elevatorCount, results,
+                               selectedStrategy, seedInfo);
                 break;
             case 9:
-                printNotImplemented("Load previous report");
+                loadReportMenu();
                 break;
             case 0:
                 running = false;

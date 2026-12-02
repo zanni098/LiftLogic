@@ -18,29 +18,29 @@ Students and staff in a 7-level department building (Basement, Ground, Floors 1�
 
 LiftLogic asks: **given the same passenger requests and two elevators, which dispatch strategy minimizes waiting time and unnecessary movement?**
 
-## Features (Planned)
+## Features
 
-- **Building model:** 7 levels (`B=-1, G=0, 1..5`) and 2 elevators by default.
+- **Building model:** 7 levels (`B=-1, G=0, 1..5`), with 1–3 elevators supported.
 - **Request handling:** manual entry with validation (PR 2) and seeded generation (PR 8).
 - **Traffic patterns:** random, morning peak, class changeover (PR 8).
 - **Dispatch strategies:** Round-robin, Distance-only, LiftLogic heuristic (PR 4; selectable in the menu from PR 7).
 - **Metrics:** average wait, longest wait, total floors travelled, passengers served (PR 3; wired into simulation/comparison).
 - **Fair comparison:** same request set across all strategies (PR 6; wired into menu option 6 in PR 7).
 - **What-if mode:** compare 1, 2, and 3 elevators on the same requests (PR 8).
-- **Reports:** save/load simulation reports using file handling.
+- **Reports:** save a readable text report and load/print it again with file handling (PR 9).
 - **Console visualization:** simple shaft/status snapshot view (PR 5; wired into menu option 5).
 
 ## C++ Concepts Used
 
-| Concept | Planned/Current Use |
+| Concept | Use in LiftLogic |
 |---|---|
 | Structures | `Elevator`, `PassengerRequest`, `SimulationResult` model simulation entities and metrics. |
 | Arrays | Store elevators, requests, queues, and per-strategy results. |
 | Pointers | Pass/traverse elevators and requests; pointer-based best-elevator selection implemented in PR 4. |
-| Functions | Validation, floor helpers, dispatch strategies, simulation, metrics, file I/O. |
+| Functions | Validation, floor helpers, dispatch strategies, simulation, metrics, report I/O. |
 | Loops | Menu loop, request processing, elevator evaluation, simulation/report iteration. |
 | Conditionals | Input validation, strategy decisions, tie handling, direction/status checks. |
-| File handling (bonus) | Save/load simulation reports with `ofstream`/`ifstream`. |
+| File handling (bonus) | Save/load text reports with `ofstream`/`ifstream` in `Report.cpp`. |
 
 ## Project Structure
 
@@ -50,7 +50,9 @@ LiftLogic/
 ├── ABOUT.md
 ├── .gitignore
 ├── docs/
+│   ├── MOCKUPS.md
 │   ├── PR_PLAN.md
+│   ├── TEST_CHECKLIST.md
 │   └── CP-Project-14112026-064751pm.docx
 ├── include/
 │   ├── Comparison.h
@@ -60,16 +62,20 @@ LiftLogic/
 │   ├── FloorUtils.h
 │   ├── Metrics.h
 │   ├── PassengerRequest.h
+│   ├── Report.h
 │   ├── RequestGenerator.h
 │   ├── RequestInput.h
 │   ├── Simulation.h
 │   ├── SimulationResult.h
 │   └── WhatIf.h
+├── reports/
+│   └── .gitkeep
 ├── src/
 │   ├── Comparison.cpp
 │   ├── Dispatch.cpp
 │   ├── FloorUtils.cpp
 │   ├── Metrics.cpp
+│   ├── Report.cpp
 │   ├── RequestGenerator.cpp
 │   ├── RequestInput.cpp
 │   ├── Simulation.cpp
@@ -79,6 +85,7 @@ LiftLogic/
     ├── ComparisonTest.cpp
     ├── DispatchTest.cpp
     ├── MetricsTest.cpp
+    ├── ReportTest.cpp
     ├── RequestGeneratorTest.cpp
     ├── SimulationTest.cpp
     └── WhatIfTest.cpp
@@ -200,16 +207,175 @@ Expected: one row each for 1, 2, and 3 elevators, all five sample requests
 served, stored requests unchanged, and
 `PASS: what-if mode compares 1, 2, and 3 elevators fairly.`
 
+### Test the PR 9 report file handling
+
+This smoke test has its own `main`, so compile it separately from `src/*.cpp`:
+
+```bash
+g++ -std=c++17 -Wall -Wextra -Iinclude src/Report.cpp src/FloorUtils.cpp tests/ReportTest.cpp -o report_test
+./report_test   # Linux/macOS
+.\report_test.exe  # Windows
+```
+
+Expected: the test saves a report to `reports/report_test.txt`, checks its
+header, three strategy rows, readable floor labels, and dash placeholders,
+then loads it back line by line. It also verifies that an empty file is handled
+gracefully and that a missing file returns `false` with a clear error, ending
+with `PASS: report save/load handles valid, empty, and missing files.`
+
 ### Try the full menu path
 
 Build the main program, choose `3` to generate requests (pattern, count, and
 seed), or `2` to enter requests manually. Choose `4` to select a strategy,
 `5` to run a simulation, `6` to compare all three strategies, and `7` for the
-1/2/3-elevator what-if table. Use `1` to reset a session and `0` to exit.
+1/2/3-elevator what-if table. Choose `8` to save a report (press Enter to accept
+`reports/liftlogic_report.txt`) and `9` to load and print a saved report. Use
+`1` to reset a session and `0` to exit.
 
-## Current Status (PR 1 + PR 2 + PR 3 + PR 4 + PR 5 + PR 6 + PR 7 + PR 8)
+## Sample Output
 
-The project foundation, request input, seeded generation, result reporting helpers, dispatch logic, fair comparison helpers, what-if mode, and menu integration are in place:
+The values below were captured from the built program, not invented for the
+README. The full transcript is in [docs/MOCKUPS.md](docs/MOCKUPS.md).
+
+### Menu
+
+```text
+==============================
+ LIFTLOGIC - ELEVATOR DISPATCH
+==============================
+1. Start new simulation
+2. Enter passenger requests
+3. Generate requests (random / morning peak / class change)
+4. Select dispatch strategy
+5. Run simulation and view elevator status
+6. Compare strategies
+7. What-if: 1, 2 or 3 elevators
+8. Save report
+9. Load previous report
+0. Exit
+Choice:
+```
+
+### Manual request entry
+
+```text
+How many requests would you like to add? (1-100): 3
+
+Request 1 of 3:
+Pickup floor (B=-1, G=0, 1-5): 0
+Destination floor (B=-1, G=0, 1-5): 4
+Arrival time (>= 0): 0
+Added request #1.
+
+Request 2 of 3:
+Pickup floor (B=-1, G=0, 1-5): 1
+Destination floor (B=-1, G=0, 1-5): 5
+Arrival time (>= 0): 2
+Added request #2.
+
+Request 3 of 3:
+Pickup floor (B=-1, G=0, 1-5): -1
+Destination floor (B=-1, G=0, 1-5): 0
+Arrival time (>= 0): 5
+Added request #3.
+
+Stored passenger requests (3):
+ ID | Pickup | Destination | Arrival
+----+--------+-------------+--------
+ 1  | G      | 4           | 0
+ 2  | 1      | 5           | 2
+ 3  | B      | G           | 5
+```
+
+### Shaft view (menu option 5)
+
+```text
+Simulation strategy: LiftLogic heuristic
+
+Elevator status:
+ E  | Last | Free at | Queue | Movement | Served
+----+------+---------+-------+----------+-------
+ E1 | G    |      11 |     2 |       10 |     2
+ E2 | 5    |       7 |     1 |        5 |     1
+
+
+Shaft snapshot at t=0
+Floor | E1 | E2 | Waiting
+------+------+------+----------
+ 5 |    |E2  |
+ 4 |    |    |
+ 3 |    |    |
+ 2 |    |    |
+ 1 |    |    |
+ G |E1  |    |
+ B |    |    |
+```
+
+### Comparison table (menu option 6, seed 42, Morning peak, 5 requests)
+
+```text
+Strategy comparison (same request set, 2 elevators):
+
+Strategy             | Avg Wait | Max Wait | Movement | Served
+---------------------+----------+----------+----------+-------
+Round-robin          |     3.00 |        7 |       29 |      5
+Distance-only        |     2.60 |        5 |       27 |      5
+LiftLogic heuristic  |     2.60 |        5 |       27 |      5
+
+LiftLogic is a heuristic, not a guaranteed optimal strategy.
+```
+
+### What-if table (menu option 7)
+
+```text
+What-if: LiftLogic heuristic on the same 5 requests (1, 2, and 3 elevators):
+
+Elevators | Avg Wait | Max Wait | Movement | Served
+-----------+----------+----------+----------+-------
+1         |    11.00 |       19 |       33 |      5
+2         |     2.60 |        5 |       27 |      5
+3         |     1.00 |        3 |       24 |      5
+
+Stored requests were not modified. Current elevator count is now 2.
+```
+
+### Save and load (menu options 8 and 9)
+
+```text
+Report filename [reports/liftlogic_report.txt]:
+Report saved to reports/liftlogic_report.txt.
+It includes the comparison table and all 5 request row(s) for the selected strategy (LiftLogic heuristic).
+
+Report filename [reports/liftlogic_report.txt]:
+LIFTLOGIC REPORT
+================
+Generated by: LiftLogic
+Elevators: 2
+Requests: 5
+Seed info: seed=42, Morning peak, 5 request(s)
+
+Strategy           AvgWait  MaxWait  Movement  Served
+Round-robin           3.00        7        29       5
+Distance-only         2.60        5        27       5
+LiftLogic heuristic    2.60        5        27       5
+
+REQUESTS
+ID  | Pickup | Destination | Arrival | Assigned | Wait
+---+--------+-------------+---------+----------+-----
+1   | G      | 4           | 4       | 1        | 0
+2   | B      | 5           | 8       | 2        | 1
+3   | G      | 4           | 10      | 1        | 4
+4   | 5      | 2           | 12      | 2        | 3
+5   | B      | 1           | 16      | 2        | 5
+
+End of report
+
+Report loaded from reports/liftlogic_report.txt.
+```
+
+## Current Status (PR 1 + PR 2 + PR 3 + PR 4 + PR 5 + PR 6 + PR 7 + PR 8 + PR 9)
+
+The project foundation, request input, seeded generation, result reporting helpers, dispatch logic, fair comparison helpers, what-if mode, menu integration, and report file handling are in place:
 
 - Repository/project scaffold.
 - Core domain structures: `Elevator`, `PassengerRequest`, `SimulationResult`.
@@ -249,9 +415,21 @@ The project foundation, request input, seeded generation, result reporting helpe
   stay unchanged. Menu option 3 generates traffic and option 7 prints the table.
 - Manual generator and what-if smoke tests under `tests/RequestGeneratorTest.cpp`
   and `tests/WhatIfTest.cpp` (PR 8).
+- Report file handling (PR 9): `saveReport` writes a text report with the
+  comparison table and request rows using `ofstream`; `loadReport` prints a
+  saved file with `ifstream` and reports missing or empty files clearly.
+- Menu options 8 and 9 save/load `reports/liftlogic_report.txt` by default. The
+  request rows use the currently selected strategy, while the comparison table
+  still shows all three strategies on the same request set.
+- `reports/.gitkeep` keeps the report folder in the repository; generated
+  `reports/*.txt` files stay untracked through `.gitignore`.
+- Manual report round-trip smoke test under `tests/ReportTest.cpp` (PR 9).
+- Manual edge-case checklist under `docs/TEST_CHECKLIST.md` and captured output
+  under `docs/MOCKUPS.md`.
 - README, ABOUT, and 9-PR delivery plan.
 
-File handling (options 8-9) remains planned in PR 9.
+All nine planned PRs are implemented. The repository is ready for final review
+and the course demo/viva.
 
 ## 9-PR Plan (3 PRs per Member)
 
@@ -281,7 +459,7 @@ Each planned PR has a matching GitHub issue with full requirements and steps:
 | 6 | [#6](https://github.com/zanni098/LiftLogic/issues/6) | Done / closed by PR [#14](https://github.com/zanni098/LiftLogic/pull/14) |
 | 7 | [#7](https://github.com/zanni098/LiftLogic/issues/7) | Done / closed by PR [#15](https://github.com/zanni098/LiftLogic/pull/15) |
 | 8 | [#8](https://github.com/zanni098/LiftLogic/issues/8) | Done / closed by PR [#16](https://github.com/zanni098/LiftLogic/pull/16) |
-| 9 | [#9](https://github.com/zanni098/LiftLogic/issues/9) | Open — Abdullah |
+| 9 | [#9](https://github.com/zanni098/LiftLogic/issues/9) | Implemented on `abdullah/pr9-file-tests-docs` — awaiting review |
 
 > GitHub issues and pull requests share one number sequence. GitHub PR `1` implemented planned project PR `2`; issue `2` is therefore the matching tracker for that work. Planned PR `1` is tracked by issue `10` because GitHub number `1` was already occupied.
 
