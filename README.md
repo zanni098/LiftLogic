@@ -21,7 +21,7 @@ LiftLogic asks: **given the same passenger requests and two elevators, which dis
 ## Features
 
 - **Building model:** 7 levels (`B=-1, G=0, 1..5`), with 1–3 elevators supported.
-- **Request handling:** manual entry with validation (PR 2) and seeded generation (PR 8).
+- **Request handling:** manual entry with validation (PR 2; arrival capped at `1,000,000`) and seeded generation (PR 8).
 - **Traffic patterns:** random, morning peak, class changeover (PR 8).
 - **Dispatch strategies:** Round-robin, Distance-only, LiftLogic heuristic (PR 4; selectable in the menu from PR 7).
 - **Metrics:** average wait, longest wait, total floors travelled, passengers served (PR 3; wired into simulation/comparison).
@@ -264,19 +264,19 @@ How many requests would you like to add? (1-100): 3
 Request 1 of 3:
 Pickup floor (B=-1, G=0, 1-5): 0
 Destination floor (B=-1, G=0, 1-5): 4
-Arrival time (>= 0): 0
+Arrival time (0-1000000): 0
 Added request #1.
 
 Request 2 of 3:
 Pickup floor (B=-1, G=0, 1-5): 1
 Destination floor (B=-1, G=0, 1-5): 5
-Arrival time (>= 0): 2
+Arrival time (0-1000000): 2
 Added request #2.
 
 Request 3 of 3:
 Pickup floor (B=-1, G=0, 1-5): -1
 Destination floor (B=-1, G=0, 1-5): 0
-Arrival time (>= 0): 5
+Arrival time (0-1000000): 5
 Added request #3.
 
 Stored passenger requests (3):
@@ -393,6 +393,8 @@ The project foundation, request input, seeded generation, result reporting helpe
 - Floor constants and helpers (`floorToIndex`, `floorLabel`, `isValidFloor`, `floorsDistance`).
 - Console menu skeleton; option 2 enters and stores manual passenger requests (PR 2).
 - Request parsing with floor, arrival-time, and duplicate-floor validation (PR 2).
+  Arrival times are capped at `MAX_ARRIVAL_TIME` (`1,000,000`) so wait and
+  movement arithmetic stays inside `int`; out-of-range requests are skipped.
 - Metrics helpers (PR 3): `computeResult`, `printResult`, and `printComparisonTable`.
   Served passengers are counted from `waitingTime >= 0`; the zero-served case is guarded.
 - Manual metrics smoke test with waits `2, 4, 6` under `tests/MetricsTest.cpp` (PR 3).

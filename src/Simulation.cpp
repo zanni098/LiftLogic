@@ -22,7 +22,8 @@ bool isSimulatableRequest(const LiftLogic::PassengerRequest& request) {
     return LiftLogic::isValidFloor(request.pickupFloor)
         && LiftLogic::isValidFloor(request.destinationFloor)
         && request.pickupFloor != request.destinationFloor
-        && request.arrivalTime >= 0;
+        && request.arrivalTime >= 0
+        && request.arrivalTime <= LiftLogic::MAX_ARRIVAL_TIME;
 }
 
 int boundedCount(int requestCount) {

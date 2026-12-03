@@ -12,7 +12,8 @@ bool isAssignableRequest(const LiftLogic::PassengerRequest& request) {
     return LiftLogic::isValidFloor(request.pickupFloor)
         && LiftLogic::isValidFloor(request.destinationFloor)
         && request.pickupFloor != request.destinationFloor
-        && request.arrivalTime >= 0;
+        && request.arrivalTime >= 0
+        && request.arrivalTime <= LiftLogic::MAX_ARRIVAL_TIME;
 }
 
 bool hasElevators(const LiftLogic::Elevator elevators[], int elevatorCount) {
@@ -87,7 +88,12 @@ void applyAssignment(LiftLogic::PassengerRequest& request,
 
     // Planning state only. PR 5 owns waitingTime, totalMovement, and
     // passengersServed so those counters are not double-counted.
-    chosen->freeAtTime = pickupTime + travelToDestination;
+    const long long dropoffTime =
+        static_cast<long long>(pickupTime) + travelToDestination;
+    const long long maxInt = std::numeric_limits<int>::max();
+    chosen->freeAtTime = (dropoffTime > maxInt)
+                             ? static_cast<int>(maxInt)
+                             : static_cast<int>(dropoffTime);
     chosen->lastPlannedFloor = request.destinationFloor;
 }
 
@@ -96,8 +102,13 @@ void applyAssignment(LiftLogic::PassengerRequest& request,
 namespace LiftLogic {
 
 int estimatePickupTime(const Elevator& elevator, int pickupFloor, int arrivalTime) {
-    const int readyTime = std::max(arrivalTime, elevator.freeAtTime);
-    return readyTime + floorsDistance(elevator.lastPlannedFloor, pickupFloor);
+    const long long readyTime =
+        std::max<long long>(arrivalTime, elevator.freeAtTime);
+    const long long estimate =
+        readyTime + floorsDistance(elevator.lastPlannedFloor, pickupFloor);
+    const long long maxInt = std::numeric_limits<int>::max();
+    return (estimate > maxInt) ? static_cast<int>(maxInt)
+                               : static_cast<int>(estimate);
 }
 
 void assignRoundRobin(PassengerRequest requests[], int requestCount,

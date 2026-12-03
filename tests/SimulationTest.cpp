@@ -2,6 +2,7 @@
 // Build separately because it has its own main():
 //   g++ -std=c++17 -Wall -Wextra -Iinclude src/Dispatch.cpp src/FloorUtils.cpp src/Simulation.cpp tests/SimulationTest.cpp -o simulation_test
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <string>
 
@@ -153,6 +154,33 @@ int main() {
     ok = check(finalOutput.find(" 5 |E1  |    |") != std::string::npos
                && finalOutput.find(" B |    |E2  |") != std::string::npos,
                "shaft snapshot at final time shows final elevator floors") && ok;
+
+    // 6. The largest accepted arrival time stays inside int range.
+    PassengerRequest large[MAX_REQUESTS];
+    large[0] = makeRequest(1, 0, 5, MAX_ARRIVAL_TIME);
+    large[0].assignedElevatorId = 1;
+    Elevator largeElevators[MAX_ELEVATOR_COUNT];
+    resetElevators(largeElevators, 1);
+    largeElevators[0].queueRequestIndices[0] = 0;
+    largeElevators[0].queueSize = 1;
+    runSimulation(large, 1, largeElevators, 1);
+    ok = check(large[0].waitingTime == 0
+               && large[0].pickupTime == MAX_ARRIVAL_TIME
+               && largeElevators[0].freeAtTime == MAX_ARRIVAL_TIME + 5,
+               "maximum accepted arrival is simulated without overflow") && ok;
+
+    // 7. A request beyond the accepted range is skipped, not overflowed.
+    PassengerRequest beyond[MAX_REQUESTS];
+    beyond[0] = makeRequest(1, 0, 5, std::numeric_limits<int>::max());
+    beyond[0].assignedElevatorId = 1;
+    Elevator beyondElevators[MAX_ELEVATOR_COUNT];
+    resetElevators(beyondElevators, 1);
+    beyondElevators[0].queueRequestIndices[0] = 0;
+    beyondElevators[0].queueSize = 1;
+    runSimulation(beyond, 1, beyondElevators, 1);
+    ok = check(beyond[0].waitingTime == -1
+               && beyondElevators[0].passengersServed == 0,
+               "out-of-range arrival is skipped without overflow") && ok;
 
     std::cout << (ok ? "ALL SIMULATION TESTS PASSED\n" : "SIMULATION TEST FAILURES\n");
     return ok ? 0 : 1;

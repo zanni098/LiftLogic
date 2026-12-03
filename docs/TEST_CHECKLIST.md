@@ -18,7 +18,7 @@ Re-run the checks after any code change.
 | 2 | Invalid floor `-2` | At the same prompt enter `-2` | Same invalid-floor message and a reprompt | ✅ Pass |
 | 3 | Text floor `B-word` | At the same prompt enter `B-word` | Invalid floor is rejected; the program does not crash or store it | ✅ Pass |
 | 4 | Same pickup/destination | Enter pickup `0`, destination `0`, arrival `0` | `Rejected: pickup and destination floors must be different.` and the request is re-entered | ✅ Pass |
-| 5 | Negative arrival | Add a valid floor pair, enter arrival `-3` | `Please enter a value from 0 to 2147483647.` and a reprompt | ✅ Pass |
+| 5 | Negative arrival | Add a valid floor pair, enter arrival `-3` | `Please enter a value from 0 to 1000000.` and a reprompt | ✅ Pass |
 | 6 | Zero requests | Start with no requests and choose `5`, `6`, `7`, then `8` | Each option prints a "No requests stored" message and returns to the menu | ✅ Pass |
 | 7 | 100 requests | Menu `3`, Random, count `100`, seed `7`, then `6` | All 100 requests are generated, compared, and served; no crash | ✅ Pass |
 | 8 | Same seed twice | Generate the same pattern/count/seed in two sessions | Identical request rows and identical comparison numbers | ✅ Pass (automated) |
@@ -28,6 +28,8 @@ Re-run the checks after any code change.
 | 12 | What-if 1/2/3 elevators | Generate 5 requests, choose `7`, set count `2` | Exactly three rows labelled `1`, `2`, and `3`; all serve the same requests | ✅ Pass |
 | 13 | Invalid save path | Choose `8` and enter a path inside a missing folder | `Could not save the report ...` with a writable-path hint; no crash | ✅ Pass |
 | 14 | Snapshot time accuracy | Enter `G -> 4` @0, `1 -> 5` @2, `B -> G` @5, then choose `5` | `t=0` shows every elevator at Ground; the final snapshot shows the real end floors; the two views differ | ✅ Pass |
+| 15 | Maximum accepted arrival | Add `G -> 5` with arrival `1000000`, then choose `6` | All strategies serve it with finite waits and movement; no overflow or negative values | ✅ Pass |
+| 16 | Arrival above limit | At the arrival prompt enter `2147483647` | `Please enter a value from 0 to 1000000.` and a reprompt | ✅ Pass |
 
 ## Automated smoke tests
 

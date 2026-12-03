@@ -12,6 +12,10 @@ constexpr int DEFAULT_ELEVATOR_COUNT = 2;
 constexpr int MAX_ELEVATOR_COUNT = 3;
 constexpr int MAX_REQUESTS = 100;
 
+// Largest accepted arrival time. Keeps every wait/movement calculation well
+// inside int range even with MAX_REQUESTS queued trips (about 11.5 days).
+constexpr int MAX_ARRIVAL_TIME = 1000000;
+
 } // namespace LiftLogic
 
 #endif // LIFTLOGIC_CONSTANTS_H

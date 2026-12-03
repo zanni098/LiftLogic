@@ -2,6 +2,7 @@
 // Build separately because it has its own main():
 //   g++ -std=c++17 -Wall -Wextra -Iinclude src/Dispatch.cpp src/FloorUtils.cpp tests/DispatchTest.cpp -o dispatch_test
 #include <iostream>
+#include <limits>
 #include <string>
 
 #include "Constants.h"
@@ -132,6 +133,18 @@ int main() {
     ok = check(invalidRequests[0].assignedElevatorId == -1
             && elevators[0].queueSize == 0,
                "invalid request is skipped") && ok;
+
+    // Huge inputs saturate or are skipped instead of overflowing.
+    resetElevators(elevators, DEFAULT_ELEVATOR_COUNT);
+    const int huge = std::numeric_limits<int>::max();
+    ok = check(estimatePickupTime(elevators[0], 5, huge) == huge,
+               "estimatePickupTime saturates at INT_MAX") && ok;
+
+    PassengerRequest hugeRequests[1] = {makeRequest(1, 0, 5, huge)};
+    assignRequests(hugeRequests, 1, elevators, DEFAULT_ELEVATOR_COUNT,
+                   DispatchStrategy::LiftLogicHeuristic);
+    ok = check(hugeRequests[0].assignedElevatorId == -1,
+               "arrival beyond MAX_ARRIVAL_TIME is not assigned") && ok;
 
     std::cout << "\nAssignments from round-robin test:\n";
     for (int i = 0; i < 4; ++i) {

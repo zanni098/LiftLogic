@@ -1,7 +1,6 @@
 #include "RequestInput.h"
 
 #include <iostream>
-#include <limits>
 #include <sstream>
 #include <string>
 
@@ -75,7 +74,8 @@ bool isValidRequest(int pickupFloor, int destinationFloor, int arrivalTime) {
     return isValidFloor(pickupFloor)
         && isValidFloor(destinationFloor)
         && pickupFloor != destinationFloor
-        && arrivalTime >= 0;
+        && arrivalTime >= 0
+        && arrivalTime <= MAX_ARRIVAL_TIME;
 }
 
 bool addRequest(PassengerRequest requests[], int& requestCount,
@@ -132,8 +132,8 @@ void enterRequests(PassengerRequest requests[], int& requestCount) {
         if (!readFloor("Destination floor (B=-1, G=0, 1-5): ", request.destinationFloor)) {
             return;
         }
-        if (!readIntInRange("Arrival time (>= 0): ", 0, std::numeric_limits<int>::max(),
-                            request.arrivalTime)) {
+        if (!readIntInRange("Arrival time (0-" + std::to_string(MAX_ARRIVAL_TIME) + "): ",
+                            0, MAX_ARRIVAL_TIME, request.arrivalTime)) {
             return;
         }
 
