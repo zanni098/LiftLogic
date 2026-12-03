@@ -40,7 +40,7 @@ LiftLogic explores whether a smarter but explainable dispatch rule can reduce wa
 - **Elevator state:** last planned floor, free-at time, assigned queue, total movement, passengers served
 
 The simulation uses a simplified model for clarity and feasibility:
-- Requests are processed in arrival order.
+- Dispatch and simulation both process requests in arrival order (`arrivalTime`, then `id`), independent of entry order.
 - Travel is estimated by floor distance.
 - Waiting time is `pickupTime - arrivalTime`.
 - No real-time concurrency, door timing, acceleration, capacity, or physical elevator control.
@@ -75,7 +75,7 @@ Random scenarios use a fixed seed so runs are reproducible during testing and de
 
 ## Testing and Documentation
 
-- Manual smoke tests cover metrics, dispatch, simulation, comparison, seeded generation, what-if, and report save/load.
+- Manual smoke tests cover metrics, dispatch, simulation, comparison, seeded generation, what-if, report save/load, and arrival-order independence.
 - `docs/TEST_CHECKLIST.md` records invalid-input, empty-input, maximum-traffic, reproducibility, what-if, and round-trip checks.
 - `docs/MOCKUPS.md` contains real captured output from the built program, including the saved report format.
 - README build/run instructions and sample output match the final implementation.

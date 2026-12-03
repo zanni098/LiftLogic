@@ -7,16 +7,9 @@
 
 #include "Constants.h"
 #include "FloorUtils.h"
+#include "RequestOrder.h"
 
 namespace {
-
-bool comesBeforeArrival(const LiftLogic::PassengerRequest& left,
-                        const LiftLogic::PassengerRequest& right) {
-    if (left.arrivalTime != right.arrivalTime) {
-        return left.arrivalTime < right.arrivalTime;
-    }
-    return left.id < right.id;
-}
 
 bool isSimulatableRequest(const LiftLogic::PassengerRequest& request) {
     return LiftLogic::isValidFloor(request.pickupFloor)
@@ -40,8 +33,9 @@ void sortQueueByArrival(LiftLogic::Elevator& elevator,
     for (int i = 1; i < elevator.queueSize; ++i) {
         const int keyIndex = elevator.queueRequestIndices[i];
         int j = i - 1;
-        while (j >= 0 && comesBeforeArrival(requests[keyIndex],
-                                             requests[elevator.queueRequestIndices[j]])) {
+        while (j >= 0 && LiftLogic::comesBeforeArrival(
+                              requests[keyIndex],
+                              requests[elevator.queueRequestIndices[j]])) {
             elevator.queueRequestIndices[j + 1] = elevator.queueRequestIndices[j];
             --j;
         }
@@ -86,7 +80,8 @@ int elevatorFloorAtTime(const LiftLogic::Elevator& elevator,
     for (int i = 1; i < orderedCount; ++i) {
         const int keyIndex = ordered[i];
         int j = i - 1;
-        while (j >= 0 && comesBeforeArrival(requests[keyIndex], requests[ordered[j]])) {
+        while (j >= 0 && LiftLogic::comesBeforeArrival(requests[keyIndex],
+                                                       requests[ordered[j]])) {
             ordered[j + 1] = ordered[j];
             --j;
         }
@@ -138,14 +133,15 @@ void sortRequestsByArrival(PassengerRequest requests[], int requestCount) {
     }
 
     const int count = boundedCount(requestCount);
-    for (int i = 1; i < count; ++i) {
-        const PassengerRequest key = requests[i];
-        int j = i - 1;
-        while (j >= 0 && comesBeforeArrival(key, requests[j])) {
-            requests[j + 1] = requests[j];
-            --j;
-        }
-        requests[j + 1] = key;
+    int order[MAX_REQUESTS];
+    sortRequestIndicesByArrival(requests, count, order);
+
+    PassengerRequest sorted[MAX_REQUESTS];
+    for (int i = 0; i < count; ++i) {
+        sorted[i] = requests[order[i]];
+    }
+    for (int i = 0; i < count; ++i) {
+        requests[i] = sorted[i];
     }
 }
 
@@ -177,21 +173,11 @@ void runSimulation(PassengerRequest workingRequests[], int requestCount,
     int positionOfOriginal[MAX_REQUESTS];
 
     for (int i = 0; i < count; ++i) {
-        sortedIndices[i] = i;
         positionOfOriginal[i] = -1;
     }
 
-    // Insertion sort of index pairs: arrivalTime first, id for ties.
-    for (int i = 1; i < count; ++i) {
-        const int keyIndex = sortedIndices[i];
-        int j = i - 1;
-        while (j >= 0 && comesBeforeArrival(workingRequests[keyIndex],
-                                            workingRequests[sortedIndices[j]])) {
-            sortedIndices[j + 1] = sortedIndices[j];
-            --j;
-        }
-        sortedIndices[j + 1] = keyIndex;
-    }
+    // Dispatch and simulation share this arrivalTime/id order.
+    sortRequestIndicesByArrival(workingRequests, count, sortedIndices);
 
     for (int sorted = 0; sorted < count; ++sorted) {
         const int original = sortedIndices[sorted];

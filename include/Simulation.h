@@ -6,7 +6,8 @@
 
 namespace LiftLogic {
 
-// Sorts a working request copy by arrivalTime, then by id for ties.
+// Sorts a working request copy by arrivalTime, then by id for ties. Dispatch
+// uses the same ordering rule (RequestOrder.h) so assignment matches the clock.
 void sortRequestsByArrival(PassengerRequest requests[], int requestCount);
 
 // Consumes the queues prepared by dispatch and fills pickup/wait times,

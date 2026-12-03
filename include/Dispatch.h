@@ -19,6 +19,9 @@ int estimatePickupTime(const Elevator& elevator, int pickupFloor, int arrivalTim
 
 // The request array is non-const so the chosen elevator id is written back to
 // the working copy. Callers in later PRs pass a copy of the stored requests.
+// All strategies process requests in arrival order (arrivalTime, then id), so
+// assignment matches the simulation clock even when requests were entered out
+// of chronological order. Original array positions are preserved for results.
 void assignRoundRobin(PassengerRequest requests[], int requestCount,
                       Elevator elevators[], int elevatorCount);
 

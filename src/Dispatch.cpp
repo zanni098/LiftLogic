@@ -5,8 +5,18 @@
 
 #include "Constants.h"
 #include "FloorUtils.h"
+#include "RequestOrder.h"
 
 namespace {
+
+int boundedRequestCount(int requestCount) {
+    if (requestCount <= 0) {
+        return 0;
+    }
+    return (requestCount < LiftLogic::MAX_REQUESTS)
+               ? requestCount
+               : LiftLogic::MAX_REQUESTS;
+}
 
 bool isAssignableRequest(const LiftLogic::PassengerRequest& request) {
     return LiftLogic::isValidFloor(request.pickupFloor)
@@ -117,13 +127,19 @@ void assignRoundRobin(PassengerRequest requests[], int requestCount,
         return;
     }
 
-    for (int i = 0; i < requestCount && i < MAX_REQUESTS; ++i) {
-        if (!isAssignableRequest(requests[i])) {
+    const int count = boundedRequestCount(requestCount);
+    int order[MAX_REQUESTS];
+    sortRequestIndicesByArrival(requests, count, order);
+
+    for (int position = 0; position < count; ++position) {
+        const int index = order[position];
+        PassengerRequest& request = requests[index];
+        if (!isAssignableRequest(request)) {
             continue;
         }
 
-        Elevator* chosen = elevators + (i % elevatorCount);
-        applyAssignment(requests[i], i, chosen);
+        Elevator* chosen = elevators + (position % elevatorCount);
+        applyAssignment(request, index, chosen);
     }
 }
 
@@ -133,13 +149,19 @@ void assignDistanceOnly(PassengerRequest requests[], int requestCount,
         return;
     }
 
-    for (int i = 0; i < requestCount && i < MAX_REQUESTS; ++i) {
-        if (!isAssignableRequest(requests[i])) {
+    const int count = boundedRequestCount(requestCount);
+    int order[MAX_REQUESTS];
+    sortRequestIndicesByArrival(requests, count, order);
+
+    for (int position = 0; position < count; ++position) {
+        const int index = order[position];
+        PassengerRequest& request = requests[index];
+        if (!isAssignableRequest(request)) {
             continue;
         }
 
-        Elevator* chosen = chooseByDistance(elevators, elevatorCount, requests[i].pickupFloor);
-        applyAssignment(requests[i], i, chosen);
+        Elevator* chosen = chooseByDistance(elevators, elevatorCount, request.pickupFloor);
+        applyAssignment(request, index, chosen);
     }
 }
 
@@ -149,14 +171,20 @@ void assignLiftLogic(PassengerRequest requests[], int requestCount,
         return;
     }
 
-    for (int i = 0; i < requestCount && i < MAX_REQUESTS; ++i) {
-        if (!isAssignableRequest(requests[i])) {
+    const int count = boundedRequestCount(requestCount);
+    int order[MAX_REQUESTS];
+    sortRequestIndicesByArrival(requests, count, order);
+
+    for (int position = 0; position < count; ++position) {
+        const int index = order[position];
+        PassengerRequest& request = requests[index];
+        if (!isAssignableRequest(request)) {
             continue;
         }
 
         Elevator* chosen = chooseByEstimate(
-            elevators, elevatorCount, requests[i].pickupFloor, requests[i].arrivalTime);
-        applyAssignment(requests[i], i, chosen);
+            elevators, elevatorCount, request.pickupFloor, request.arrivalTime);
+        applyAssignment(request, index, chosen);
     }
 }
 

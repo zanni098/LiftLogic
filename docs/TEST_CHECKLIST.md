@@ -1,4 +1,4 @@
-# LiftLogic Test Checklist (PR 9)
+# LiftLogic Test Checklist (PR 9 + issue #23)
 
 Use this checklist before the demo/viva. Build first with:
 
@@ -30,6 +30,8 @@ Re-run the checks after any code change.
 | 14 | Snapshot time accuracy | Enter `G -> 4` @0, `1 -> 5` @2, `B -> G` @5, then choose `5` | `t=0` shows every elevator at Ground; the final snapshot shows the real end floors; the two views differ | ✅ Pass |
 | 15 | Maximum accepted arrival | Add `G -> 5` with arrival `1000000`, then choose `6` | All strategies serve it with finite waits and movement; no overflow or negative values | ✅ Pass |
 | 16 | Arrival above limit | At the arrival prompt enter `2147483647` | `Please enter a value from 0 to 1000000.` and a reprompt | ✅ Pass |
+| 17 | Out-of-order entry | Enter the same six requests in two different orders and choose `6` in each session | Identical three-row comparison tables and metrics; stored request rows are unchanged | ✅ Pass (automated) |
+| 18 | Same-arrival tie | Include two requests with the same arrival time but different ids | Dispatch processes the lower id first; order-independent metrics | ✅ Pass (automated) |
 
 ## Automated smoke tests
 
@@ -63,12 +65,22 @@ g++ -std=c++17 -Wall -Wextra -Iinclude src/Comparison.cpp src/Dispatch.cpp src/F
 # PR 9 report save/load
 g++ -std=c++17 -Wall -Wextra -Iinclude src/Report.cpp src/FloorUtils.cpp tests/ReportTest.cpp -o report_test
 ./report_test
+
+# Issue #23 arrival-order dispatch
+g++ -std=c++17 -Wall -Wextra -Iinclude src/Comparison.cpp src/Dispatch.cpp src/FloorUtils.cpp src/Metrics.cpp src/Simulation.cpp tests/OrderIndependenceTest.cpp -o order_independence_test
+./order_independence_test
 ```
 
 Expected report-test output ends with:
 
 ```text
 PASS: report save/load handles valid, empty, and missing files.
+```
+
+Expected order-independence output ends with:
+
+```text
+PASS: arrival-order dispatch is independent of entry order.
 ```
 
 ## Build-quality checks

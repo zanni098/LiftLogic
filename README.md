@@ -26,6 +26,7 @@ LiftLogic asks: **given the same passenger requests and two elevators, which dis
 - **Dispatch strategies:** Round-robin, Distance-only, LiftLogic heuristic (PR 4; selectable in the menu from PR 7).
 - **Metrics:** average wait, longest wait, total floors travelled, passengers served (PR 3; wired into simulation/comparison).
 - **Fair comparison:** same request set across all strategies (PR 6; wired into menu option 6 in PR 7).
+- **Arrival-order dispatch:** assignments use arrival time (then id), so out-of-order entry cannot change the comparison (issue #23).
 - **What-if mode:** compare 1, 2, and 3 elevators on the same requests (PR 8).
 - **Reports:** save a readable text report and load/print it again with file handling (PR 9).
 - **Console visualization:** simple shaft/status snapshot view (PR 5; wired into menu option 5).
@@ -65,6 +66,7 @@ LiftLogic/
 │   ├── Report.h
 │   ├── RequestGenerator.h
 │   ├── RequestInput.h
+│   ├── RequestOrder.h
 │   ├── Simulation.h
 │   ├── SimulationResult.h
 │   └── WhatIf.h
@@ -85,6 +87,7 @@ LiftLogic/
     ├── ComparisonTest.cpp
     ├── DispatchTest.cpp
     ├── MetricsTest.cpp
+    ├── OrderIndependenceTest.cpp
     ├── ReportTest.cpp
     ├── RequestGeneratorTest.cpp
     ├── SimulationTest.cpp
@@ -149,10 +152,12 @@ g++ -std=c++17 -Wall -Wextra -Iinclude src/Dispatch.cpp src/FloorUtils.cpp src/S
 .\simulation_test.exe  # Windows
 ```
 
-Expected: requests sort by arrival then id; three requests on two elevators
-produce waits `0, 2, 6`, movement `13` (E1) and `5` (E2), and served counts `2`
-and `1`; stored requests remain unchanged; zero requests reset state safely;
-the shaft view prints all 7 floors, followed by `ALL SIMULATION TESTS PASSED`.
+Expected: requests sort by arrival then id; dispatch follows that same order;
+three requests on two elevators produce waits `0, 2, 1`, movement `7` (E1) and
+`7` (E2), and served counts `2` and `1`; stored requests remain unchanged; zero
+requests reset state safely; the shaft view prints all 7 floors and reconstructs
+positions at the requested time; the maximum accepted arrival is simulated
+without overflow, ending with `ALL SIMULATION TESTS PASSED`.
 
 ### Test the PR 6 comparison helpers
 
@@ -171,12 +176,14 @@ test ends with `PASS: comparison helpers produced a fair three-row table.`
 ```text
 Strategy             | Avg Wait | Max Wait | Movement | Served
 ---------------------+----------+----------+----------+-------
-Round-robin          |     5.80 |       12 |       35 |      5
-Distance-only        |    13.00 |       24 |       33 |      5
+Round-robin          |     2.60 |        6 |       25 |      5
+Distance-only        |     3.60 |        9 |       24 |      5
 LiftLogic heuristic  |     2.60 |        6 |       25 |      5
 ```
 
-The numbers are heuristic results for the test data, not a proof of optimality.
+The test input is deliberately out of arrival order; issue #23 makes dispatch
+follow arrival time before assignment. The numbers are heuristic results for the
+test data, not a proof of optimality.
 
 ### Test the PR 8 seeded generator
 
@@ -222,6 +229,29 @@ header, three strategy rows, readable floor labels, and dash placeholders,
 then loads it back line by line. It also verifies that an empty file is handled
 gracefully and that a missing file returns `false` with a clear error, ending
 with `PASS: report save/load handles valid, empty, and missing files.`
+
+### Test arrival-order dispatch (issue #23)
+
+This smoke test has its own `main`, so compile it separately from `src/*.cpp`:
+
+```bash
+g++ -std=c++17 -Wall -Wextra -Iinclude src/Comparison.cpp src/Dispatch.cpp src/FloorUtils.cpp src/Metrics.cpp src/Simulation.cpp tests/OrderIndependenceTest.cpp -o order_independence_test
+./order_independence_test   # Linux/macOS
+.\order_independence_test.exe  # Windows
+```
+
+Expected: the same six requests entered in two different orders produce
+identical comparison tables and metrics, all six requests are served, both
+stored arrays remain unchanged, and the test ends with
+`PASS: arrival-order dispatch is independent of entry order.`
+
+```text
+Strategy             | Avg Wait | Max Wait | Movement | Served
+---------------------+----------+----------+----------+-------
+Round-robin          |     5.83 |       11 |       35 |      6
+Distance-only        |     4.83 |        9 |       30 |      6
+LiftLogic heuristic  |     4.83 |        9 |       30 |      6
+```
 
 ### Try the full menu path
 
@@ -384,9 +414,9 @@ End of report
 Report loaded from reports/liftlogic_report.txt.
 ```
 
-## Current Status (PR 1 + PR 2 + PR 3 + PR 4 + PR 5 + PR 6 + PR 7 + PR 8 + PR 9)
+## Current Status (PR 1–PR 9 + issue #23)
 
-The project foundation, request input, seeded generation, result reporting helpers, dispatch logic, fair comparison helpers, what-if mode, menu integration, and report file handling are in place:
+The project foundation, request input, seeded generation, result reporting helpers, dispatch logic, fair comparison helpers, what-if mode, menu integration, report file handling, and arrival-order hardening are in place:
 
 - Repository/project scaffold.
 - Core domain structures: `Elevator`, `PassengerRequest`, `SimulationResult`.
@@ -417,6 +447,9 @@ The project foundation, request input, seeded generation, result reporting helpe
   strategies in a fixed order; `printComparisonTable` is reused from PR 3.
 - Each strategy gets a fresh working copy of the requests and freshly reset
   elevators, so the stored input is unchanged and no state leaks between runs.
+- Arrival-order dispatch hardening (issue #23): `RequestOrder.h` defines one
+  shared `arrivalTime`/`id` ordering. All three strategies assign in that order,
+  and `runSimulation` uses the same rule, so entry order cannot change metrics.
 - Manual comparison smoke test under `tests/ComparisonTest.cpp` (PR 6): five
   requests are served by all three strategies and the table has three rows.
 - Menu integration (PR 7): dynamic request array (`new[]`/`delete[]`), session
@@ -439,12 +472,14 @@ The project foundation, request input, seeded generation, result reporting helpe
 - `reports/.gitkeep` keeps the report folder in the repository; generated
   `reports/*.txt` files stay untracked through `.gitignore`.
 - Manual report round-trip smoke test under `tests/ReportTest.cpp` (PR 9).
+- Order-independence smoke test under `tests/OrderIndependenceTest.cpp`
+  (issue #23): the same requests in two entry orders produce identical metrics.
 - Manual edge-case checklist under `docs/TEST_CHECKLIST.md` and captured output
   under `docs/MOCKUPS.md`.
 - README, ABOUT, and 9-PR delivery plan.
 
-All nine planned PRs are implemented. The repository is ready for final review
-and the course demo/viva.
+All nine planned PRs are implemented, with follow-up issue #23 hardening in
+place. The repository is ready for final review and the course demo/viva.
 
 ## 9-PR Plan (3 PRs per Member)
 
@@ -475,6 +510,7 @@ Each planned PR has a matching GitHub issue with full requirements and steps:
 | 7 | [#7](https://github.com/zanni098/LiftLogic/issues/7) | Done / closed by PR [#15](https://github.com/zanni098/LiftLogic/pull/15) |
 | 8 | [#8](https://github.com/zanni098/LiftLogic/issues/8) | Done / closed by PR [#16](https://github.com/zanni098/LiftLogic/pull/16) |
 | 9 | [#9](https://github.com/zanni098/LiftLogic/issues/9) | Done / closed by PR [#17](https://github.com/zanni098/LiftLogic/pull/17) |
+| Follow-up | [#23](https://github.com/zanni098/LiftLogic/issues/23) | Implemented on `abdullah/pr23-arrival-order-dispatch` — awaiting review |
 
 > GitHub issues and pull requests share one number sequence. GitHub PR `1` implemented planned project PR `2`; issue `2` is therefore the matching tracker for that work. Planned PR `1` is tracked by issue `10` because GitHub number `1` was already occupied.
 

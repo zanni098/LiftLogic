@@ -74,26 +74,26 @@ int main() {
     assignRequests(working, 3, elevators, 2, DispatchStrategy::RoundRobin);
     runSimulation(working, 3, elevators, 2);
 
-    // E1 starts at Ground/t=0: P1 pickup 0 (wait 0), then P3 pickup 7 (wait 6).
-    // E2 starts at Ground/t=0: P2 pickup 4 (wait 2).
+    // Dispatch now follows arrival order: P1 (t=0), P3 (t=1), P2 (t=2).
+    // E1 gets P1 then P2; E2 gets P3.
     ok = check(working[0].pickupTime == 0 && working[0].waitingTime == 0,
                "P1: Ground->3 at t=0 is picked up at t=0 (wait 0)") && ok;
     ok = check(working[1].pickupTime == 4 && working[1].waitingTime == 2,
                "P2: floor 2->B at t=2 is picked up at t=4 (wait 2)") && ok;
-    ok = check(working[2].pickupTime == 7 && working[2].waitingTime == 6,
-               "P3: B->5 at t=1 is picked up at t=7 (wait 6)") && ok;
+    ok = check(working[2].pickupTime == 2 && working[2].waitingTime == 1,
+               "P3: B->5 at t=1 is picked up at t=2 (wait 1)") && ok;
     ok = check(working[0].waitingTime >= 0 && working[1].waitingTime >= 0
                && working[2].waitingTime >= 0,
                "all waiting times are non-negative") && ok;
-    ok = check(elevators[0].totalMovement == 13
+    ok = check(elevators[0].totalMovement == 7
                && elevators[0].passengersServed == 2
-               && elevators[0].freeAtTime == 13
-               && elevators[0].lastPlannedFloor == 5,
+               && elevators[0].freeAtTime == 7
+               && elevators[0].lastPlannedFloor == -1,
                "E1 movement/served/clock/floor update correctly") && ok;
-    ok = check(elevators[1].totalMovement == 5
+    ok = check(elevators[1].totalMovement == 7
                && elevators[1].passengersServed == 1
-               && elevators[1].freeAtTime == 7
-               && elevators[1].lastPlannedFloor == -1,
+               && elevators[1].freeAtTime == 8
+               && elevators[1].lastPlannedFloor == 5,
                "E2 movement/served/clock/floor update correctly") && ok;
     ok = check(stored[0].assignedElevatorId == -1
                && stored[0].pickupTime == -1
@@ -151,8 +151,8 @@ int main() {
     const std::string finalOutput = finalView.str();
     ok = check(startOutput.find(" G |E1  |E2  |") != std::string::npos,
                "shaft snapshot at t=0 starts both elevators at Ground") && ok;
-    ok = check(finalOutput.find(" 5 |E1  |    |") != std::string::npos
-               && finalOutput.find(" B |    |E2  |") != std::string::npos,
+    ok = check(finalOutput.find(" 5 |    |E2  |") != std::string::npos
+               && finalOutput.find(" B |E1  |    |") != std::string::npos,
                "shaft snapshot at final time shows final elevator floors") && ok;
 
     // 6. The largest accepted arrival time stays inside int range.
