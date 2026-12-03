@@ -75,7 +75,7 @@ Random scenarios use a fixed seed so runs are reproducible during testing and de
 
 ## Testing and Documentation
 
-- Manual smoke tests cover metrics, dispatch, simulation, comparison, seeded generation, what-if, report save/load, and arrival-order independence.
+- Manual smoke tests cover metrics, dispatch, simulation, comparison, seeded generation, what-if, report save/load, arrival-order independence, and strict numeric prompt parsing.
 - `docs/TEST_CHECKLIST.md` records invalid-input, empty-input, maximum-traffic, reproducibility, what-if, and round-trip checks.
 - `docs/MOCKUPS.md` contains real captured output from the built program, including the saved report format.
 - README build/run instructions and sample output match the final implementation.

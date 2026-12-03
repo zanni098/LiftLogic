@@ -1,4 +1,4 @@
-# LiftLogic Test Checklist (PR 9 + issue #23)
+# LiftLogic Test Checklist (PR 9 + issues #20 and #23)
 
 Use this checklist before the demo/viva. Build first with:
 
@@ -32,6 +32,7 @@ Re-run the checks after any code change.
 | 16 | Arrival above limit | At the arrival prompt enter `2147483647` | `Please enter a value from 0 to 1000000.` and a reprompt | ✅ Pass |
 | 17 | Out-of-order entry | Enter the same six requests in two different orders and choose `6` in each session | Identical three-row comparison tables and metrics; stored request rows are unchanged | ✅ Pass (automated) |
 | 18 | Same-arrival tie | Include two requests with the same arrival time but different ids | Dispatch processes the lower id first; order-independent metrics | ✅ Pass (automated) |
+| 19 | Trailing junk in prompts | Enter `1x`, `1 2`, and `1.5` at the main menu, strategy choice, and generated-count/seed prompts | Each is rejected with the existing `Invalid input` path; the leading digit alone is never accepted | ✅ Pass |
 
 ## Automated smoke tests
 
@@ -69,6 +70,10 @@ g++ -std=c++17 -Wall -Wextra -Iinclude src/Report.cpp src/FloorUtils.cpp tests/R
 # Issue #23 arrival-order dispatch
 g++ -std=c++17 -Wall -Wextra -Iinclude src/Comparison.cpp src/Dispatch.cpp src/FloorUtils.cpp src/Metrics.cpp src/Simulation.cpp tests/OrderIndependenceTest.cpp -o order_independence_test
 ./order_independence_test
+
+# Issue #20 strict numeric prompt parsing
+g++ -std=c++17 -Wall -Wextra -Iinclude tests/InputParsingTest.cpp -o input_parsing_test
+./input_parsing_test
 ```
 
 Expected report-test output ends with:
@@ -81,6 +86,12 @@ Expected order-independence output ends with:
 
 ```text
 PASS: arrival-order dispatch is independent of entry order.
+```
+
+Expected input-parsing output ends with:
+
+```text
+PASS: numeric prompts reject trailing characters.
 ```
 
 ## Build-quality checks

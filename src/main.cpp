@@ -7,6 +7,7 @@
 #include "Dispatch.h"
 #include "Elevator.h"
 #include "FloorUtils.h"
+#include "InputUtils.h"
 #include "Metrics.h"
 #include "PassengerRequest.h"
 #include "Report.h"
@@ -44,16 +45,6 @@ const char* patternLabel(LiftLogic::TrafficPattern pattern) {
     }
 }
 
-std::string trim(const std::string& text) {
-    const std::string whitespace = " \t\r\n";
-    const std::string::size_type first = text.find_first_not_of(whitespace);
-    if (first == std::string::npos) {
-        return "";
-    }
-    const std::string::size_type last = text.find_last_not_of(whitespace);
-    return text.substr(first, last - first + 1);
-}
-
 std::string promptForFilename(const std::string& prompt,
                               const std::string& fallback) {
     std::cout << prompt;
@@ -63,26 +54,24 @@ std::string promptForFilename(const std::string& prompt,
         return fallback;
     }
 
-    filename = trim(filename);
+    filename = LiftLogic::trim(filename);
     return filename.empty() ? fallback : filename;
 }
 
 bool readIntInRange(const std::string& prompt, int minValue, int maxValue,
                     int& value) {
     std::cout << prompt;
-    if (!(std::cin >> value)) {
-        if (std::cin.eof()) {
-            std::cin.clear();
-            std::cout << "\nInput closed. Returning to menu.\n\n";
-            return false;
-        }
+    const LiftLogic::IntReadStatus status = LiftLogic::readIntegerLine(std::cin, value);
+
+    if (status == LiftLogic::IntReadStatus::Eof) {
         std::cin.clear();
-        std::string badInput;
-        std::getline(std::cin, badInput);
+        std::cout << "\nInput closed. Returning to menu.\n\n";
+        return false;
+    }
+    if (status == LiftLogic::IntReadStatus::Invalid) {
         std::cout << "\nInvalid input. Returning to menu.\n\n";
         return false;
     }
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
     if (value < minValue || value > maxValue) {
         std::cout << "\nPlease enter a value from " << minValue << " to "
@@ -151,19 +140,17 @@ void selectStrategy(LiftLogic::DispatchStrategy& selectedStrategy) {
     std::cout << "Choice: ";
 
     int choice = -1;
-    if (!(std::cin >> choice)) {
-        if (std::cin.eof()) {
-            std::cin.clear();
-            std::cout << "\nInput closed. Keeping current strategy.\n\n";
-            return;
-        }
+    const LiftLogic::IntReadStatus status =
+        LiftLogic::readIntegerLine(std::cin, choice);
+    if (status == LiftLogic::IntReadStatus::Eof) {
         std::cin.clear();
-        std::string badInput;
-        std::getline(std::cin, badInput);
+        std::cout << "\nInput closed. Keeping current strategy.\n\n";
+        return;
+    }
+    if (status == LiftLogic::IntReadStatus::Invalid) {
         std::cout << "\nInvalid input. Keeping current strategy.\n\n";
         return;
     }
-    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
     switch (choice) {
         case 1:
@@ -389,18 +376,17 @@ int main() {
         printMenu();
 
         int choice = -1;
-        if (!(std::cin >> choice)) {
-            if (std::cin.eof()) {
-                std::cout << "\nInput closed. Exiting LiftLogic.\n";
-                break;
-            }
+        const LiftLogic::IntReadStatus status =
+            LiftLogic::readIntegerLine(std::cin, choice);
+        if (status == LiftLogic::IntReadStatus::Eof) {
             std::cin.clear();
-            std::string badInput;
-            std::getline(std::cin, badInput);
+            std::cout << "\nInput closed. Exiting LiftLogic.\n";
+            break;
+        }
+        if (status == LiftLogic::IntReadStatus::Invalid) {
             std::cout << "\nInvalid input. Please enter a menu number.\n\n";
             continue;
         }
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
         switch (choice) {
             case 1:
