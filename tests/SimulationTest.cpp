@@ -136,6 +136,24 @@ int main() {
                && output.find("P3 -> 5") != std::string::npos,
                "shaft snapshot lists waiting passengers at t=2") && ok;
 
+    // 5. Snapshot positions are reconstructed at the requested time.
+    std::ostringstream startView;
+    std::ostringstream finalView;
+    originalBuffer = std::cout.rdbuf(startView.rdbuf());
+    printShaftSnapshot(elevators, 2, working, 3, 0);
+    std::cout.rdbuf(originalBuffer);
+    originalBuffer = std::cout.rdbuf(finalView.rdbuf());
+    printShaftSnapshot(elevators, 2, working, 3, 13);
+    std::cout.rdbuf(originalBuffer);
+
+    const std::string startOutput = startView.str();
+    const std::string finalOutput = finalView.str();
+    ok = check(startOutput.find(" G |E1  |E2  |") != std::string::npos,
+               "shaft snapshot at t=0 starts both elevators at Ground") && ok;
+    ok = check(finalOutput.find(" 5 |E1  |    |") != std::string::npos
+               && finalOutput.find(" B |    |E2  |") != std::string::npos,
+               "shaft snapshot at final time shows final elevator floors") && ok;
+
     std::cout << (ok ? "ALL SIMULATION TESTS PASSED\n" : "SIMULATION TEST FAILURES\n");
     return ok ? 0 : 1;
 }

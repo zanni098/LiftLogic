@@ -302,6 +302,17 @@ Elevator status:
 Shaft snapshot at t=0
 Floor | E1 | E2 | Waiting
 ------+------+------+----------
+ 5 |    |    |
+ 4 |    |    |
+ 3 |    |    |
+ 2 |    |    |
+ 1 |    |    |
+ G |E1  |E2  |
+ B |    |    |
+
+Shaft snapshot at t=11
+Floor | E1 | E2 | Waiting
+------+------+------+----------
  5 |    |E2  |
  4 |    |    |
  3 |    |    |
@@ -396,7 +407,9 @@ The project foundation, request input, seeded generation, result reporting helpe
 - Simulation runs on a copy of the stored requests; the original manual input
   is never destroyed.
 - Menu option 5 runs the selected strategy on working copies and prints status
-  plus 7-floor shaft snapshots at `t=0` and at the final clock (PR 7).
+  plus 7-floor shaft snapshots at `t=0` and at the final clock; snapshot markers
+  are reconstructed for the requested time, so `t=0` shows the real starting
+  floors instead of the final positions (PR 7, issue #18).
 - Manual simulation smoke test under `tests/SimulationTest.cpp` (PR 5).
 - Comparison helpers (PR 6): `runStrategy` and `runAllStrategies` run all three
   strategies in a fixed order; `printComparisonTable` is reused from PR 3.

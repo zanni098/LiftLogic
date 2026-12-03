@@ -110,6 +110,8 @@ Report loaded from reports/liftlogic_report.txt.
 ## 6. Manual request entry and shaft view
 
 Manual requests: `G -> 4` at time 0, `1 -> 5` at time 2, `B -> G` at time 5.
+Both elevators start at Ground; snapshot markers are reconstructed at the
+requested time, so the `t=0` and `t=11` views differ.
 
 ```text
 Stored passenger requests (3):
@@ -129,6 +131,17 @@ Elevator status:
 
 
 Shaft snapshot at t=0
+Floor | E1 | E2 | Waiting
+------+------+------+----------
+ 5 |    |    |
+ 4 |    |    |
+ 3 |    |    |
+ 2 |    |    |
+ 1 |    |    |
+ G |E1  |E2  |
+ B |    |    |
+
+Shaft snapshot at t=11
 Floor | E1 | E2 | Waiting
 ------+------+------+----------
  5 |    |E2  |

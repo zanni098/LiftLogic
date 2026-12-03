@@ -48,6 +48,85 @@ void sortQueueByArrival(LiftLogic::Elevator& elevator,
     }
 }
 
+// Move one floor per time unit from `from` toward `to`, stopping after `steps`.
+int advanceFloor(int from, int to, long long steps) {
+    int floor = from;
+    const int direction = (to > from) ? 1 : -1;
+    long long remaining = steps;
+    while (remaining > 0 && floor != to) {
+        floor += direction;
+        --remaining;
+    }
+    return floor;
+}
+
+// Reconstruct where an elevator is at `snapshotTime` by replaying its assigned
+// requests in service order. The queue itself is stored in the caller's input
+// order, so it is sorted locally here instead of relying on array order.
+int elevatorFloorAtTime(const LiftLogic::Elevator& elevator,
+                        const LiftLogic::PassengerRequest requests[],
+                        int requestCount, int snapshotTime) {
+    if (requests == nullptr || elevator.queueSize <= 0) {
+        return 0; // Every elevator starts at Ground.
+    }
+
+    const int count = boundedCount(requestCount);
+    int ordered[LiftLogic::MAX_REQUESTS];
+    int orderedCount = 0;
+    for (int q = 0; q < elevator.queueSize && q < LiftLogic::MAX_REQUESTS; ++q) {
+        const int index = elevator.queueRequestIndices[q];
+        if (index >= 0 && index < count
+            && requests[index].assignedElevatorId == elevator.id
+            && isSimulatableRequest(requests[index])) {
+            ordered[orderedCount++] = index;
+        }
+    }
+
+    for (int i = 1; i < orderedCount; ++i) {
+        const int keyIndex = ordered[i];
+        int j = i - 1;
+        while (j >= 0 && comesBeforeArrival(requests[keyIndex], requests[ordered[j]])) {
+            ordered[j + 1] = ordered[j];
+            --j;
+        }
+        ordered[j + 1] = keyIndex;
+    }
+
+    int currentFloor = 0;
+    long long freeAtTime = 0;
+    const long long at = snapshotTime;
+
+    for (int q = 0; q < orderedCount; ++q) {
+        const LiftLogic::PassengerRequest& request = requests[ordered[q]];
+        const long long departAt =
+            std::max<long long>(request.arrivalTime, freeAtTime);
+
+        if (at <= departAt) {
+            return currentFloor;
+        }
+
+        const long long travelToPickup =
+            LiftLogic::floorsDistance(currentFloor, request.pickupFloor);
+        const long long pickupTime = departAt + travelToPickup;
+        if (at < pickupTime) {
+            return advanceFloor(currentFloor, request.pickupFloor, at - departAt);
+        }
+
+        const long long travelToDestination =
+            LiftLogic::floorsDistance(request.pickupFloor, request.destinationFloor);
+        const long long dropoffTime = pickupTime + travelToDestination;
+        if (at < dropoffTime) {
+            return advanceFloor(request.pickupFloor, request.destinationFloor,
+                                at - pickupTime);
+        }
+
+        currentFloor = request.destinationFloor;
+        freeAtTime = dropoffTime;
+    }
+
+    return currentFloor;
+}
+
 } // namespace
 
 namespace LiftLogic {
@@ -216,6 +295,17 @@ void printShaftSnapshot(const Elevator elevators[], int elevatorCount,
     std::ios savedState(nullptr);
     savedState.copyfmt(std::cout);
 
+    int elevatorFloors[MAX_ELEVATOR_COUNT] = {};
+    if (elevators != nullptr) {
+        const int shownCount = (elevatorCount < MAX_ELEVATOR_COUNT)
+                                   ? elevatorCount
+                                   : MAX_ELEVATOR_COUNT;
+        for (int e = 0; e < shownCount; ++e) {
+            elevatorFloors[e] = elevatorFloorAtTime(elevators[e], requests,
+                                                     requestCount, snapshotTime);
+        }
+    }
+
     std::cout << "\nShaft snapshot at t=" << snapshotTime << "\n";
     std::cout << "Floor |";
     if (elevators != nullptr) {
@@ -243,7 +333,7 @@ void printShaftSnapshot(const Elevator elevators[], int elevatorCount,
             for (int e = 0; e < elevatorCount; ++e) {
                 const Elevator* elevator = elevators + e;
                 std::string marker;
-                if (elevator->lastPlannedFloor == floor) {
+                if (e < MAX_ELEVATOR_COUNT && elevatorFloors[e] == floor) {
                     marker = "E" + std::to_string(elevator->id);
                 }
                 std::cout << std::left << std::setw(4) << marker << "|";

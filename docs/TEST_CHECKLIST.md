@@ -6,7 +6,8 @@ Use this checklist before the demo/viva. Build first with:
 g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp -o liftlogic
 ```
 
-Status below reflects a run on **2026-12-02** with `g++ 16.2.0` on Windows.
+Status below reflects a run on **2026-12-03** with MSVC 19.44 on Windows; the
+g++ commands below are the documented cross-platform equivalent.
 Re-run the checks after any code change.
 
 ## Manual edge-case tests
@@ -26,6 +27,7 @@ Re-run the checks after any code change.
 | 11 | Empty report | Create an empty `reports/empty.txt`, then load it with `9` | File is opened, `(report file is empty: ...)` is printed, and the menu continues | ✅ Pass (automated) |
 | 12 | What-if 1/2/3 elevators | Generate 5 requests, choose `7`, set count `2` | Exactly three rows labelled `1`, `2`, and `3`; all serve the same requests | ✅ Pass |
 | 13 | Invalid save path | Choose `8` and enter a path inside a missing folder | `Could not save the report ...` with a writable-path hint; no crash | ✅ Pass |
+| 14 | Snapshot time accuracy | Enter `G -> 4` @0, `1 -> 5` @2, `B -> G` @5, then choose `5` | `t=0` shows every elevator at Ground; the final snapshot shows the real end floors; the two views differ | ✅ Pass |
 
 ## Automated smoke tests
 
