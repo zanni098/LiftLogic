@@ -460,9 +460,9 @@ End of report
 Report loaded from reports/liftlogic_report.txt.
 ```
 
-## Current Status (PR 1–PR 9 + issues #20 and #23)
+## Current Status (PR 1–PR 9 + issues #20–#23)
 
-The project foundation, request input, seeded generation, result reporting helpers, dispatch logic, fair comparison helpers, what-if mode, menu integration, report file handling, strict numeric prompt parsing, and arrival-order hardening are in place:
+The project foundation, request input, seeded generation, result reporting helpers, dispatch logic, fair comparison helpers, what-if mode, menu integration, report file handling, strict numeric prompt parsing, arrival-order hardening, the standalone project report, and verified build instructions are in place:
 
 - Repository/project scaffold.
 - Core domain structures: `Elevator`, `PassengerRequest`, `SimulationResult`.
@@ -523,6 +523,12 @@ The project foundation, request input, seeded generation, result reporting helpe
 - `reports/.gitkeep` keeps the report folder in the repository; generated
   `reports/*.txt` files stay untracked through `.gitignore`.
 - Manual report round-trip smoke test under `tests/ReportTest.cpp` (PR 9).
+- Standalone project report under `docs/PROJECT_REPORT.md` (issue #21): all seven
+  required sections plus team roles, build/run instructions, captured output,
+  and limitations/future work.
+- Compiler/build documentation (issue #22): README shows g++, clang++, and MSVC
+  commands, states that captured output came from MSVC 19.44, and links the full
+  nine-test checklist.
 - Order-independence smoke test under `tests/OrderIndependenceTest.cpp`
   (issue #23): the same requests in two entry orders produce identical metrics.
 - Input-parsing smoke test under `tests/InputParsingTest.cpp` (issue #20):
@@ -531,7 +537,7 @@ The project foundation, request input, seeded generation, result reporting helpe
   under `docs/MOCKUPS.md`.
 - README, ABOUT, and 9-PR delivery plan.
 
-All nine planned PRs are implemented, with follow-up issues #20 and #23
+All nine planned PRs are implemented, with follow-up issues #20–#23
 hardening in place. The repository is ready for final review and the course
 demo/viva.
 
@@ -564,8 +570,10 @@ Each planned PR has a matching GitHub issue with full requirements and steps:
 | 7 | [#7](https://github.com/zanni098/LiftLogic/issues/7) | Done / closed by PR [#15](https://github.com/zanni098/LiftLogic/pull/15) |
 | 8 | [#8](https://github.com/zanni098/LiftLogic/issues/8) | Done / closed by PR [#16](https://github.com/zanni098/LiftLogic/pull/16) |
 | 9 | [#9](https://github.com/zanni098/LiftLogic/issues/9) | Done / closed by PR [#17](https://github.com/zanni098/LiftLogic/pull/17) |
-| Follow-up | [#23](https://github.com/zanni098/LiftLogic/issues/23) | Done / closed by PR [#26](https://github.com/zanni098/LiftLogic/pull/26) |
 | Follow-up | [#20](https://github.com/zanni098/LiftLogic/issues/20) | Done / closed by PR [#27](https://github.com/zanni098/LiftLogic/pull/27) |
+| Follow-up | [#21](https://github.com/zanni098/LiftLogic/issues/21) | Done / closed by PR [#28](https://github.com/zanni098/LiftLogic/pull/28) |
+| Follow-up | [#22](https://github.com/zanni098/LiftLogic/issues/22) | Done / closed by PR [#29](https://github.com/zanni098/LiftLogic/pull/29) |
+| Follow-up | [#23](https://github.com/zanni098/LiftLogic/issues/23) | Done / closed by PR [#26](https://github.com/zanni098/LiftLogic/pull/26) |
 
 > GitHub issues and pull requests share one number sequence. GitHub PR `1` implemented planned project PR `2`; issue `2` is therefore the matching tracker for that work. Planned PR `1` is tracked by issue `10` because GitHub number `1` was already occupied.
 
