@@ -1,13 +1,15 @@
 # LiftLogic Test Checklist (PR 9 + issues #20 and #23)
 
-Use this checklist before the demo/viva. Build first with:
+Use this checklist before the demo/viva. Build first with a C++17 compiler. The
+g++ command is shown here; the MSVC command is in the README.
 
 ```bash
 g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp -o liftlogic
 ```
 
-Status below reflects a run on **2026-12-03** with MSVC 19.44 on Windows; the
-g++ commands below are the documented cross-platform equivalent.
+Status below reflects a run on **2026-12-03** with MSVC 19.44 on Windows. The
+g++ commands below are the documented cross-platform equivalent; they were not
+used to produce that capture. For the MSVC build command, see the README.
 Re-run the checks after any code change.
 
 ## Manual edge-case tests

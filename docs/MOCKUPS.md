@@ -1,9 +1,10 @@
 # LiftLogic Sample Output (Captured)
 
 These snippets were copied from real runs of the built program on Windows with
-MSVC 19.44; the g++ build command below is the documented cross-platform
-equivalent. Menu prompts were driven with scripted input; the numbers are the
-actual program output, not illustrative placeholders.
+MSVC 19.44. The g++ build command below is the documented cross-platform
+equivalent and was not used for that capture. Menu prompts were driven with
+scripted input; the numbers are the actual program output, not illustrative
+placeholders.
 
 Build command:
 

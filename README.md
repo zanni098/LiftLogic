@@ -111,12 +111,39 @@ From the `LiftLogic/` directory:
 g++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp -o liftlogic
 ```
 
+### Compile (clang++)
+
+```bash
+clang++ -std=c++17 -Wall -Wextra -Iinclude src/*.cpp -o liftlogic
+```
+
+### Compile (MSVC)
+
+From a Developer Command Prompt for Visual Studio, in the `LiftLogic\` directory:
+
+```bat
+cl /nologo /EHsc /std:c++17 /W4 /utf-8 /Iinclude src\*.cpp /Fe:liftlogic.exe
+```
+
+### Compiler used for captured output
+
+The status and sample output in `docs/TEST_CHECKLIST.md` and `docs/MOCKUPS.md`
+were recorded on Windows with MSVC 19.44. The g++ and clang++ commands above are
+equivalent cross-platform alternatives; they were not used to produce that
+capture.
+
 ### Run
 
 ```bash
 ./liftlogic      # Linux/macOS
 .\liftlogic.exe  # Windows
 ```
+
+### Full test checklist
+
+See [docs/TEST_CHECKLIST.md](docs/TEST_CHECKLIST.md) for the complete manual
+edge-case matrix and all nine automated smoke-test commands. The sections below
+summarize the main expected results.
 
 ### Test the PR 3 metrics helpers
 
