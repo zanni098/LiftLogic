@@ -54,6 +54,7 @@ LiftLogic/
 ├── docs/
 │   ├── MOCKUPS.md
 │   ├── PR_PLAN.md
+│   ├── PROJECT_REPORT.md
 │   ├── TEST_CHECKLIST.md
 │   └── CP-Project-14112026-064751pm.docx
 ├── include/
@@ -567,6 +568,13 @@ Each planned PR has a matching GitHub issue with full requirements and steps:
 | Follow-up | [#20](https://github.com/zanni098/LiftLogic/issues/20) | Done / closed by PR [#27](https://github.com/zanni098/LiftLogic/pull/27) |
 
 > GitHub issues and pull requests share one number sequence. GitHub PR `1` implemented planned project PR `2`; issue `2` is therefore the matching tracker for that work. Planned PR `1` is tracked by issue `10` because GitHub number `1` was already occupied.
+
+## Project Report
+
+The standalone report is [docs/PROJECT_REPORT.md](docs/PROJECT_REPORT.md). It
+consolidates the title, problem statement, features, C++ concept mapping,
+captured output, real-world usefulness, team roles, build/run instructions, and
+limitations/future work into one document for review.
 
 ## Course Brief
 
