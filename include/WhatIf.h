@@ -1,3 +1,11 @@
+// ==== VIVA NOTES ====
+// File:   include/WhatIf.h
+// What:   Declarations for the 1/2/3-elevator what-if comparison.
+// C++:    function declarations, array output parameters.
+// Links:  Implemented in src/WhatIf.cpp; called from main, reusing
+//         Comparison::runStrategy.
+// ==== END VIVA NOTES ====
+
 #ifndef LIFTLOGIC_WHATIF_H
 #define LIFTLOGIC_WHATIF_H
 

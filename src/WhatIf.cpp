@@ -1,3 +1,10 @@
+// ==== VIVA NOTES ====
+// File:   src/WhatIf.cpp
+// What:   Compares 1, 2, and 3 elevators on the same requests.
+// C++:    loops, reusing runStrategy, SimulationResult arrays.
+// Links:  Reuses Comparison::runStrategy; called from main.
+// ==== END VIVA NOTES ====
+
 #include "WhatIf.h"
 
 #include <iomanip>
@@ -14,6 +21,8 @@ void runWhatIf(const PassengerRequest originalRequests[], int requestCount,
         return;
     }
 
+    // results[0..2] hold the runs for 1, 2 and 3 elevators. Only the fleet size
+    // changes; the requests and the selected strategy are identical every time.
     for (int elevatorCount = 1; elevatorCount <= MAX_ELEVATOR_COUNT; ++elevatorCount) {
         results[elevatorCount - 1] =
             runStrategy(std::to_string(elevatorCount), strategy, originalRequests,

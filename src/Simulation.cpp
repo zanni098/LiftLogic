@@ -1,3 +1,14 @@
+// ==== VIVA NOTES ====
+// File:   src/Simulation.cpp
+// What:   Executes dispatch queues, computes waits/movement, prints status
+//         and shaft snapshots.
+// C++:    index mapping, insertion sort, pointer/array loops,
+//         const-correctness, std::max, long long arithmetic, iostream
+//         formatting.
+// Links:  Consumes Dispatch output and writes pickup/wait times back to the
+//         working request array.
+// ==== END VIVA NOTES ====
+
 #include "Simulation.h"
 
 #include <algorithm>
@@ -58,6 +69,10 @@ int advanceFloor(int from, int to, long long steps) {
 // Reconstruct where an elevator is at `snapshotTime` by replaying its assigned
 // requests in service order. The queue itself is stored in the caller's input
 // order, so it is sorted locally here instead of relying on array order.
+//
+// This is a replay, not stored history: each call starts at Ground/time 0 and
+// advances one floor per time unit until it reaches `snapshotTime`. That is why
+// snapshots at t=0 and at the final time can both be produced from one run.
 int elevatorFloorAtTime(const LiftLogic::Elevator& elevator,
                         const LiftLogic::PassengerRequest requests[],
                         int requestCount, int snapshotTime) {
@@ -145,6 +160,24 @@ void sortRequestsByArrival(PassengerRequest requests[], int requestCount) {
     }
 }
 
+// Execute the queues produced by Dispatch.
+//
+// The key idea is index mapping. Requests are processed in ARRIVAL order (the
+// rule shared with Dispatch), but results must be written back to the caller's
+// ORIGINAL array positions. Three arrays bridge the two worlds:
+//
+//   sortedIndices[s]      = original index of the request processed s-th
+//   sortedRequests[s]     = copy of that request (arrival-ordered workspace)
+//   positionOfOriginal[o] = sorted position of original request o
+//
+// Example: original positions {0, 1, 2} have arrival times {t=5, t=1, t=3}.
+// Arrival order is original 1, then 2, then 0, so:
+//   sortedIndices      = {1, 2, 0}
+//   positionOfOriginal = {2, 0, 1}
+// A request keeps its own id; only its array position moves.
+//
+// For each elevator the queue is converted to sorted positions, replayed from
+// Ground/time 0, then converted back to original indexes for display.
 void runSimulation(PassengerRequest workingRequests[], int requestCount,
                    Elevator elevators[], int elevatorCount) {
     if (elevators == nullptr || elevatorCount <= 0
@@ -179,6 +212,8 @@ void runSimulation(PassengerRequest workingRequests[], int requestCount,
     // Dispatch and simulation share this arrivalTime/id order.
     sortRequestIndicesByArrival(workingRequests, count, sortedIndices);
 
+    // Build the arrival-ordered workspace and the two-way index map.
+    // pickupTime/waitingTime are reset to -1 so an earlier run cannot leak in.
     for (int sorted = 0; sorted < count; ++sorted) {
         const int original = sortedIndices[sorted];
         sortedRequests[sorted] = workingRequests[original];
@@ -194,6 +229,8 @@ void runSimulation(PassengerRequest workingRequests[], int requestCount,
         // last floor are planning-only, so restart from Ground/time 0 and
         // recompute them here. Movement/served counters are reset to avoid
         // double-counting work already left undone by dispatch.
+        // Translate the queue from original indexes to arrival-sorted indexes,
+        // dropping any index that is outside this run.
         int newQueueSize = 0;
         for (int q = 0; q < elevator.queueSize && q < MAX_REQUESTS; ++q) {
             const int oldIndex = elevator.queueRequestIndices[q];
@@ -236,7 +273,9 @@ void runSimulation(PassengerRequest workingRequests[], int requestCount,
             ++elevator.passengersServed;
         }
 
-        // Restore queue indices to the caller's original request order.
+        // Translate the executed queue back to original indexes. Snapshots
+        // receive workingRequests[] in original order, so their queue lookups
+        // must use the same index space.
         for (int q = 0; q < elevator.queueSize; ++q) {
             elevator.queueRequestIndices[q] = sortedIndices[elevator.queueRequestIndices[q]];
         }

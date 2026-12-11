@@ -1,3 +1,11 @@
+// ==== VIVA NOTES ====
+// File:   include/Simulation.h
+// What:   Declarations for running queues and printing status/snapshots.
+// C++:    function declarations, array parameters, const-correctness.
+// Links:  Implemented in src/Simulation.cpp; called by Comparison, WhatIf,
+//         and main.
+// ==== END VIVA NOTES ====
+
 #ifndef LIFTLOGIC_SIMULATION_H
 #define LIFTLOGIC_SIMULATION_H
 

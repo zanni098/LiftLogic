@@ -1,3 +1,11 @@
+// ==== VIVA NOTES ====
+// File:   include/Comparison.h
+// What:   Declarations for running all three strategies fairly.
+// C++:    function declarations, array output parameters.
+// Links:  Implemented in src/Comparison.cpp. runAllStrategies supplies the
+//         three rows used by main and Report; runStrategy is reused by WhatIf.
+// ==== END VIVA NOTES ====
+
 #ifndef LIFTLOGIC_COMPARISON_H
 #define LIFTLOGIC_COMPARISON_H
 

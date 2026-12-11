@@ -1,3 +1,10 @@
+// ==== VIVA NOTES ====
+// File:   src/Metrics.cpp
+// What:   Computes average/max wait, served count, and prints tables.
+// C++:    loops, std::fixed/std::setprecision, std::setw, const references.
+// Links:  Called by Comparison and main after a simulation run.
+// ==== END VIVA NOTES ====
+
 #include "Metrics.h"
 
 #include <iomanip>
@@ -15,6 +22,8 @@ SimulationResult computeResult(const std::string& strategyName,
     result.strategyName = strategyName;
     result.totalMovement = totalMovement;
 
+    // A request counts as served only when waitingTime >= 0 (Simulation writes
+    // a real wait there; -1 still means "not served").
     int waitSum = 0;
     int maxWait = 0;
     int served = 0;
@@ -41,6 +50,7 @@ SimulationResult computeResult(const std::string& strategyName,
     result.passengersServed = served;
     result.maxWait = maxWait;
     // Guard the division so an empty/unserved request set stays defined.
+    // averageWait is double so the table can show 2.60 instead of integer 2.
     result.averageWait = (served > 0)
                              ? static_cast<double>(waitSum) / served
                              : 0.0;

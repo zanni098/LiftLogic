@@ -1,3 +1,10 @@
+// ==== VIVA NOTES ====
+// File:   include/Metrics.h
+// What:   Declarations for result metrics and the comparison table printer.
+// C++:    function declarations, std::string, array parameters.
+// Links:  Implemented in src/Metrics.cpp; called by Comparison and main.
+// ==== END VIVA NOTES ====
+
 #ifndef LIFTLOGIC_METRICS_H
 #define LIFTLOGIC_METRICS_H
 

@@ -1,3 +1,10 @@
+// ==== VIVA NOTES ====
+// File:   include/Dispatch.h
+// What:   Declarations for the three dispatch strategies.
+// C++:    enum class, function declarations, array parameters.
+// Links:  Implemented in src/Dispatch.cpp; used by Comparison and main.
+// ==== END VIVA NOTES ====
+
 #ifndef LIFTLOGIC_DISPATCH_H
 #define LIFTLOGIC_DISPATCH_H
 

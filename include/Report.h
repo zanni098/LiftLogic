@@ -1,3 +1,10 @@
+// ==== VIVA NOTES ====
+// File:   include/Report.h
+// What:   Declarations for saving and loading text reports.
+// C++:    function declarations, std::string, array parameters.
+// Links:  Implemented in src/Report.cpp; called from main.
+// ==== END VIVA NOTES ====
+
 #ifndef LIFTLOGIC_REPORT_H
 #define LIFTLOGIC_REPORT_H
 

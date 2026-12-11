@@ -1,3 +1,12 @@
+// ==== VIVA NOTES ====
+// File:   src/RequestInput.cpp
+// What:   Manual request entry with validation and re-prompting.
+// C++:    loops, std::getline/std::istringstream, references, anonymous
+//         namespace helpers.
+// Links:  Calls validation helpers and updates the shared request array and
+//         count owned by main.
+// ==== END VIVA NOTES ====
+
 #include "RequestInput.h"
 
 #include <iostream>
@@ -9,6 +18,8 @@
 
 namespace {
 
+// Read one whole line and parse it as exactly one integer. Trailing characters
+// ("1x", "1 2", "1.5") make the read fail instead of silently becoming 1.
 bool readInt(const std::string& prompt, int& value) {
     std::cout << prompt;
     std::string line;
@@ -28,6 +39,8 @@ bool readInt(const std::string& prompt, int& value) {
     return true;
 }
 
+// Keep re-prompting until the input is a number inside [minValue, maxValue].
+// EOF is different: there is no more input, so return false to the caller.
 bool readIntInRange(const std::string& prompt, int minValue, int maxValue, int& value) {
     while (true) {
         if (!readInt(prompt, value)) {
@@ -47,6 +60,7 @@ bool readIntInRange(const std::string& prompt, int minValue, int maxValue, int& 
     }
 }
 
+// Floors are ordinary integers but restricted to B=-1, G=0, 1..5.
 bool readFloor(const std::string& prompt, int& floor) {
     while (true) {
         if (!readInt(prompt, floor)) {
@@ -108,6 +122,9 @@ void printRequests(const PassengerRequest requests[], int requestCount) {
     std::cout << "\n";
 }
 
+// Menu option 2. Adds requests one by one; invalid input is re-prompted,
+// duplicate-floor requests are rejected and retried, and ids continue from
+// the existing requestCount so the stored list keeps unique ids.
 void enterRequests(PassengerRequest requests[], int& requestCount) {
     const int remaining = MAX_REQUESTS - requestCount;
     if (remaining <= 0) {

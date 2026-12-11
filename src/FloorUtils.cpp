@@ -1,3 +1,11 @@
+// ==== VIVA NOTES ====
+// File:   src/FloorUtils.cpp
+// What:   Implementation of the floor helpers.
+// C++:    constexpr constants, std::abs, std::to_string.
+// Links:  Called by Dispatch, Simulation, RequestInput, RequestGenerator,
+//         Report, and main.
+// ==== END VIVA NOTES ====
+
 #include "FloorUtils.h"
 
 #include <cstdlib>

@@ -1,3 +1,12 @@
+// ==== VIVA NOTES ====
+// File:   src/main.cpp
+// What:   Console menu, session state, and wiring of every module.
+// C++:    dynamic arrays (new[]/delete[]), stack arrays, references, switch,
+//         std::string, enum class.
+// Links:  Owns requests/elevators/results and calls Input, Generator,
+//         Dispatch, Simulation, Comparison, WhatIf, and Report.
+// ==== END VIVA NOTES ====
+
 #include <iostream>
 #include <limits>
 #include <string>
@@ -17,6 +26,8 @@
 #include "SimulationResult.h"
 #include "WhatIf.h"
 
+// Anonymous namespace = helpers with internal linkage. They are visible only
+// inside this file, so they cannot clash with helpers in other modules.
 namespace {
 
 const char* strategyLabel(LiftLogic::DispatchStrategy strategy) {
@@ -170,6 +181,14 @@ void selectStrategy(LiftLogic::DispatchStrategy& selectedStrategy) {
     std::cout << "\nSelected strategy: " << strategyLabel(selectedStrategy) << "\n\n";
 }
 
+// Menu option 5: run ONE strategy and show the result.
+//
+// Two-phase pipeline:
+//   1) dispatch  -> decides which elevator takes each request and builds queues
+//   2) simulation-> replays those queues on a clock and fills pickup/wait times
+//
+// Everything runs on COPIES. The stored requests and the base elevators are
+// never modified, so later runs and comparisons still start from clean data.
 void runSelectedSimulation(const LiftLogic::PassengerRequest requests[], int requestCount,
                            LiftLogic::Elevator elevators[], int elevatorCount,
                            LiftLogic::DispatchStrategy selectedStrategy) {
@@ -210,6 +229,9 @@ void runSelectedSimulation(const LiftLogic::PassengerRequest requests[], int req
     (void)elevators; // Base elevators are preserved for future runs.
 }
 
+// Menu option 6: fair comparison. runAllStrategies() gives every strategy the
+// same stored requests and a fresh set of elevators, so the only difference is
+// the dispatch rule itself.
 void runComparison(const LiftLogic::PassengerRequest requests[], int requestCount, int elevatorCount,
                    LiftLogic::SimulationResult results[3]) {
     if (requestCount <= 0) {
@@ -274,6 +296,11 @@ void generateRequestsMenu(LiftLogic::PassengerRequest requests[], int& requestCo
     LiftLogic::printRequests(requests, requestCount);
 }
 
+// Menu option 8: save a report. Two computations happen here:
+//   1) runAllStrategies() refreshes the comparison rows
+//   2) a separate copy is dispatched+simulated with the SELECTED strategy so
+//      the per-request table can show "Assigned" and "Wait" for that strategy
+// The stored requests are still untouched.
 void saveReportMenu(const LiftLogic::PassengerRequest requests[], int requestCount,
                     int elevatorCount, LiftLogic::SimulationResult results[3],
                     LiftLogic::DispatchStrategy selectedStrategy,
@@ -334,6 +361,11 @@ void loadReportMenu() {
     }
 }
 
+// Menu option 7: what-if. The request set and strategy stay fixed; only the
+// fleet size changes (1, 2, 3). runWhatIf() reuses runStrategy() three times.
+//
+// Side effect: the number typed here becomes the current elevator count for
+// options 5 and 6 (the menu prints a reminder after the table).
 void runWhatIfMenu(const LiftLogic::PassengerRequest requests[], int requestCount,
                    int& elevatorCount, LiftLogic::DispatchStrategy strategy) {
     if (requestCount <= 0) {
@@ -360,6 +392,10 @@ void runWhatIfMenu(const LiftLogic::PassengerRequest requests[], int requestCoun
 } // namespace
 
 int main() {
+    // Session state. This is the "source of truth" for the whole program.
+    // requests lives on the heap because MAX_REQUESTS structs are large for the
+    // stack; elevators/results are small fixed arrays and stay on the stack.
+    // main owns them and passes them (or copies) to the modules below.
     LiftLogic::PassengerRequest* requests = new LiftLogic::PassengerRequest[LiftLogic::MAX_REQUESTS];
     LiftLogic::Elevator elevators[LiftLogic::MAX_ELEVATOR_COUNT];
     LiftLogic::SimulationResult results[3];
@@ -370,6 +406,8 @@ int main() {
 
     resetSession(requests, requestCount, elevators, elevatorCount, results);
 
+    // Menu loop: read one whole line, validate it, then call the handler for
+    // that option. EOF (or option 0) ends the session and frees the heap array.
     bool running = true;
     while (running) {
         printHeader();
@@ -389,6 +427,8 @@ int main() {
         }
 
         switch (choice) {
+            // Option 1 clears the session data (array reused, count back to 0);
+            // all other cases delegate to the module that owns that feature.
             case 1:
                 resetSession(requests, requestCount, elevators, elevatorCount, results);
                 seedInfo = "manual";

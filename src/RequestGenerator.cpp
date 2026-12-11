@@ -1,3 +1,11 @@
+// ==== VIVA NOTES ====
+// File:   src/RequestGenerator.cpp
+// What:   Seeded traffic generation for the three patterns.
+// C++:    std::srand/std::rand, modulo arithmetic, enum class switch.
+// Links:  Appends generated requests to the array owned by main; ids continue
+//         from the existing count.
+// ==== END VIVA NOTES ====
+
 #include "RequestGenerator.h"
 
 #include <cstdlib>
@@ -97,8 +105,11 @@ void generateRequests(PassengerRequest requests[], int& requestCount,
     const int toGenerate = (count < remaining) ? count : remaining;
 
     // Reset the global generator so a fixed seed always replays the same run.
+    // Requests are APPENDED: ids and the existing count are preserved.
     std::srand(static_cast<unsigned int>(seed));
 
+    // Arrival times are cumulative steps, so the generated list is always in
+    // non-decreasing arrival order (but dispatch/simulation sort anyway).
     int previousArrival = 0;
     for (int i = 0; i < toGenerate; ++i) {
         previousArrival += nextArrivalStep(pattern);

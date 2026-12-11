@@ -1,3 +1,11 @@
+// ==== VIVA NOTES ====
+// File:   include/Constants.h
+// What:   Building-wide constants shared by every module.
+// C++:    constexpr (compile-time constants), namespaces.
+// Links:  Included by almost every file. Changing a value here changes the
+//         whole simulation: floors, limits, elevator count.
+// ==== END VIVA NOTES ====
+
 #ifndef LIFTLOGIC_CONSTANTS_H
 #define LIFTLOGIC_CONSTANTS_H
 
