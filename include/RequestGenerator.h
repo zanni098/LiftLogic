@@ -1,3 +1,11 @@
+// ==== VIVA NOTES ====
+// File:   include/RequestGenerator.h
+// What:   Declarations for seeded request generation (menu option 3).
+// C++:    enum class, function declarations, reference output parameters.
+// Links:  Implemented in src/RequestGenerator.cpp; called from main, which
+//         passes the current request array and count.
+// ==== END VIVA NOTES ====
+
 #ifndef LIFTLOGIC_REQUEST_GENERATOR_H
 #define LIFTLOGIC_REQUEST_GENERATOR_H
 

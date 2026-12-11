@@ -1,3 +1,10 @@
+// ==== VIVA NOTES ====
+// File:   include/RequestOrder.h
+// What:   The single arrival-order rule shared by dispatch and simulation.
+// C++:    inline functions, insertion sort, plain arrays.
+// Links:  Used by Dispatch and Simulation; guarantees order independence.
+// ==== END VIVA NOTES ====
+
 #ifndef LIFTLOGIC_REQUEST_ORDER_H
 #define LIFTLOGIC_REQUEST_ORDER_H
 

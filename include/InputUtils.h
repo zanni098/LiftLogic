@@ -1,3 +1,10 @@
+// ==== VIVA NOTES ====
+// File:   include/InputUtils.h
+// What:   Whole-line integer parsing for menu prompts.
+// C++:    inline functions, std::istringstream, enum class, EOF handling.
+// Links:  Used by main.cpp for menu, strategy, what-if, and filename prompts.
+// ==== END VIVA NOTES ====
+
 #ifndef LIFTLOGIC_INPUT_UTILS_H
 #define LIFTLOGIC_INPUT_UTILS_H
 

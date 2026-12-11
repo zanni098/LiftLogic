@@ -1,3 +1,12 @@
+// ==== VIVA NOTES ====
+// File:   src/Dispatch.cpp
+// What:   Assigns each request to an elevator and builds its queue.
+// C++:    plain arrays, pointers, enum class switch, anonymous-namespace
+//         helpers, long long overflow guard.
+// Links:  Reads passenger data and writes assignedElevatorId plus queue
+//         indexes; Simulation later executes those queues.
+// ==== END VIVA NOTES ====
+
 #include "Dispatch.h"
 
 #include <algorithm>
@@ -32,6 +41,8 @@ bool hasElevators(const LiftLogic::Elevator elevators[], int elevatorCount) {
         && elevatorCount <= LiftLogic::MAX_ELEVATOR_COUNT;
 }
 
+// Distance-only helper: pick the elevator whose last planned floor is closest
+// to the pickup floor. Ties go to the lower id so the result is deterministic.
 LiftLogic::Elevator* chooseByDistance(LiftLogic::Elevator* elevators,
                                       int elevatorCount,
                                       int pickupFloor) {
@@ -55,6 +66,9 @@ LiftLogic::Elevator* chooseByDistance(LiftLogic::Elevator* elevators,
     return best;
 }
 
+// LiftLogic helper: pick the elevator with the smallest estimated pickup time.
+// The estimate is max(arrival, freeAtTime) + distance(lastFloor, pickup), so it
+// considers both passenger timing and elevator position. Ties -> lower id.
 LiftLogic::Elevator* chooseByEstimate(LiftLogic::Elevator* elevators,
                                       int elevatorCount,
                                       int pickupFloor,
@@ -79,6 +93,12 @@ LiftLogic::Elevator* chooseByEstimate(LiftLogic::Elevator* elevators,
     return best;
 }
 
+// Record one assignment. Dispatch is PLANNING ONLY:
+//   - marks which elevator owns the request
+//   - appends the request index to that elevator's queue
+//   - advances the elevator's planning clock/floor for later estimates
+// It deliberately does NOT set pickupTime, waitingTime, totalMovement, or
+// passengersServed; Simulation owns those so work is never counted twice.
 void applyAssignment(LiftLogic::PassengerRequest& request,
                      int requestIndex,
                      LiftLogic::Elevator* chosen) {
@@ -111,6 +131,10 @@ void applyAssignment(LiftLogic::PassengerRequest& request,
 
 namespace LiftLogic {
 
+// Shared estimate used by the LiftLogic heuristic and by applyAssignment.
+// Example: elevator free at t=4 on floor 4, request arrives at t=2 on floor 1:
+//   max(2, 4) + |4 - 1| = 4 + 3 = 7  -> expected pickup at t=7.
+// The long long intermediate avoids overflow before the clamp to int.
 int estimatePickupTime(const Elevator& elevator, int pickupFloor, int arrivalTime) {
     const long long readyTime =
         std::max<long long>(arrivalTime, elevator.freeAtTime);
@@ -121,6 +145,9 @@ int estimatePickupTime(const Elevator& elevator, int pickupFloor, int arrivalTim
                                : static_cast<int>(estimate);
 }
 
+// Strategy 1 - Round-robin: rotate through E1, E2, E3. Ignores location and
+// workload; useful as a simple baseline. Positions count valid requests only,
+// so skipped invalid requests cannot shift the rotation.
 void assignRoundRobin(PassengerRequest requests[], int requestCount,
                       Elevator elevators[], int elevatorCount) {
     if (requests == nullptr || !hasElevators(elevators, elevatorCount)) {
@@ -143,6 +170,8 @@ void assignRoundRobin(PassengerRequest requests[], int requestCount,
     }
 }
 
+// Strategy 2 - Distance-only: choose the closest elevator, ignoring how busy
+// it already is. A good illustration of why "nearest" is not always best.
 void assignDistanceOnly(PassengerRequest requests[], int requestCount,
                         Elevator elevators[], int elevatorCount) {
     if (requests == nullptr || !hasElevators(elevators, elevatorCount)) {
@@ -165,6 +194,9 @@ void assignDistanceOnly(PassengerRequest requests[], int requestCount,
     }
 }
 
+// Strategy 3 - LiftLogic heuristic: choose the elevator with the earliest
+// estimated pickup, combining current position and free time. This is the
+// default strategy, but it is a heuristic, not a guaranteed optimum.
 void assignLiftLogic(PassengerRequest requests[], int requestCount,
                      Elevator elevators[], int elevatorCount) {
     if (requests == nullptr || !hasElevators(elevators, elevatorCount)) {

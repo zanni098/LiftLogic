@@ -1,3 +1,11 @@
+// ==== VIVA NOTES ====
+// File:   include/FloorUtils.h
+// What:   Floor helpers: validation, distance, labels, index mapping.
+// C++:    function declarations, include guards, std::string return type.
+// Links:  Used by Dispatch, Simulation, RequestInput, RequestGenerator,
+//         Report, and main.
+// ==== END VIVA NOTES ====
+
 #ifndef LIFTLOGIC_FLOOR_UTILS_H
 #define LIFTLOGIC_FLOOR_UTILS_H
 

@@ -1,3 +1,11 @@
+// ==== VIVA NOTES ====
+// File:   src/Comparison.cpp
+// What:   Runs all three strategies on identical copies of the requests.
+// C++:    copy semantics, fresh arrays per run, enum class dispatch.
+// Links:  Uses Dispatch, Simulation, and Metrics; the result rows feed main,
+//         WhatIf, and Report.
+// ==== END VIVA NOTES ====
+
 #include "Comparison.h"
 
 #include "Constants.h"
@@ -75,6 +83,9 @@ SimulationResult runStrategy(const std::string& strategyName,
                          passengersServed);
 }
 
+// Fixed output contract: results[0]=Round-robin, results[1]=Distance-only,
+// results[2]=LiftLogic. Every caller (menu, what-if, report) relies on this
+// order. Each row is produced by runStrategy(), which starts from a clean copy.
 void runAllStrategies(const PassengerRequest originalRequests[],
                       int requestCount,
                       int elevatorCount,

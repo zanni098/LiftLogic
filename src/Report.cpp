@@ -1,3 +1,11 @@
+// ==== VIVA NOTES ====
+// File:   src/Report.cpp
+// What:   Writes and reads report text files.
+// C++:    std::ofstream/std::ifstream, std::setw, std::getline,
+//         optional-style '-' formatting.
+// Links:  Consumes SimulationResult and PassengerRequest; called from main.
+// ==== END VIVA NOTES ====
+
 #include "Report.h"
 
 #include <fstream>
@@ -17,6 +25,12 @@ std::string optionalNumber(int value) {
 
 namespace LiftLogic {
 
+// Report layout:
+//   1. header (elevators, request count, seed/source info)
+//   2. one row per strategy from the comparison results
+//   3. one row per request for the selected strategy (assigned id + wait)
+//   4. "End of report"
+// A request that was never served keeps the '-' marker from optionalNumber().
 bool saveReport(const std::string& filename,
                 const SimulationResult results[], int resultCount,
                 const PassengerRequest requests[], int requestCount,
@@ -86,6 +100,8 @@ bool saveReport(const std::string& filename,
     return saved;
 }
 
+// Load = display only. It prints the file line by line and does NOT rebuild a
+// session, so requests/elevators in memory keep their current state.
 bool loadReport(const std::string& filename) {
     if (filename.empty()) {
         std::cout << "No report filename supplied.\n";
